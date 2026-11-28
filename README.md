@@ -33,8 +33,9 @@ mise run build     # production build into app/build
 Download from [Releases](https://github.com/Pleasurecruise/purrch/releases). Builds aren't
 code signed:
 
-- **macOS**: run `xattr -dr com.apple.quarantine /Applications/Purrch.app` once, or
-  right-click the app and choose Open.
+- **macOS**: if it says the app is damaged, run
+  `xattr -dr com.apple.quarantine /Applications/Purrch.app`. Or install with
+  `curl -fsSL https://github.com/Pleasurecruise/purrch/releases/latest/download/install.sh | sh`.
 - **Windows**: in the SmartScreen prompt, choose More info → Run anyway.
 
 ## Permissions
