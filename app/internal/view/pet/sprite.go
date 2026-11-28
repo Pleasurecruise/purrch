@@ -104,3 +104,65 @@ func (p *Pet) paintSprite(pt *ui.Painter, f frame, pl placement) {
 		pt.AnimationFrameRate(60)
 	}
 }
+
+type effects struct {
+	hearts, zzz, dots          vec
+	bubble                     vec
+	ownHearts, ownZzz, ownDots bool
+}
+
+var (
+	heartsFoot = vec{18, 15.5}
+	zzzFoot    = vec{19.5, 19.5}
+	dotsEdge   = vec{4.75, 3.5}
+	bubbleFoot = vec{boxW / 2, 6}
+)
+
+func (p *Pet) effects() effects {
+	if !isSprite(p.set) {
+		return effects{}
+	}
+	c := clipOf(p.set, &p.m)
+	if c == nil || len(c.Frames) == 0 {
+		return effects{}
+	}
+	own := c.Prop == style.PropOwn
+	a := p.m.act
+	pose := c.Frames[0]
+	b, h := pose.Bounds(), headOf(pose)
+	if p.snap.Peek == behavior.Left && !p.snap.PeekExiting {
+		b.X, h.X = boxW-b.X-b.W, boxW-h.X-h.W
+	}
+	return effects{
+		hearts:    vec{h.X + h.W*0.6 - heartsFoot.x, h.Y - 1 - heartsFoot.y},
+		zzz:       vec{h.X + h.W*0.6 - zzzFoot.x, h.Y + 2 - zzzFoot.y},
+		dots:      vec{h.X - 1 - dotsEdge.x, h.Y + 1 - dotsEdge.y},
+		bubble:    vec{h.X + h.W/2 - bubbleFoot.x, min(b.Y, h.Y) - 1 - bubbleFoot.y},
+		ownHearts: own && a == act.Purr,
+		ownZzz:    own && (a == act.Sleep || a == act.Dream || a == act.Doze),
+		ownDots:   own && a == act.Thinking,
+	}
+}
+
+func (p *Pet) stepEffects(dt time.Duration) bool {
+	to, fx := p.effects(), &p.m.fx
+	fx.ownHearts, fx.ownZzz, fx.ownDots = to.ownHearts, to.ownZzz, to.ownDots
+	moving := false
+	glide := func(at *vec, target vec, shown bool) {
+		if !shown {
+			*at = target
+			return
+		}
+		*at = at.easeStandard(target, propEase, dt)
+		if at.sub(target).length() < 0.05 {
+			*at = target
+			return
+		}
+		moving = true
+	}
+	glide(&fx.bubble, to.bubble, p.m.bubble.Kind != behavior.NoBubble)
+	glide(&fx.dots, to.dots, p.snap.Thinking)
+	glide(&fx.zzz, to.zzz, p.snap.Sleep != behavior.Awake)
+	glide(&fx.hearts, to.hearts, p.snap.Purring)
+	return moving
+}

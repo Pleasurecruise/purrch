@@ -36,17 +36,8 @@ Linux 用同样的数值，减去表里说做不到的部分。
 
 ## 几种做法的比较
 
-桌宠常见的三种做法：
-
-| | SVG 图层 | Live2D | 精灵图 |
-|---|---|---|---|
-| 技术 | Electron | Rust：设置用 GPUI，猫用 NSPanel + Metal | 宿主应用的一部分 |
-| 猫怎么动 | 代码移动、弯曲 SVG 图层 | Live2D 模型参数 | 精灵图，8 × 11 格，73 帧 |
-| 视线 | 四层，连续 | 模型参数，连续 | 16 个固定方向 |
-| 加动作要 | 写代码 | 在 Cubism Editor 里建模 | 重画精灵图 |
-| 大小 | 安装后 274 MB（Electron 220 MB，ffmpeg 43 MB） | DMG 10.9 MB | — |
-
-我们想要 SVG 图层的动作，不要 Electron 的体积；想要进程隔离的插件，不要 Live2D。所以：代码驱动分层 SVG 美术，原生绘制。
+桌宠常见三种做法：Electron 里的 SVG 图层（动作顺，安装后 274 MB）、Live2D（动作顺，但每个动作都要在
+Cubism Editor 里做）、精灵图（视线只有 16 档，加动作要重画）。我们用代码驱动分层 SVG 美术，原生绘制。
 
 ## 应用：MyGo
 
@@ -95,13 +86,8 @@ Linux 用同样的数值，减去表里说做不到的部分。
 
 ### 为什么不用 Web 前端
 
-最初的方案是在 WebView 里用 Solid 2 + Vercel Labs UI SDK。原生 UI 更简单：
-
-- 一种语言。没有 Vite，没有 npm 依赖树，没有生成的 TypeScript 绑定，没有 Go 和页面之间的桥。
-- 不稳定的东西少。Web 方案要用 `vite-plugin-solid` 3.x（预发布）和 `@ui-sdk/solid`（beta），还叠在一个很新的宿主上。
-- 绘制 API 够画猫（见下表），原生控件够做设置。
-
-失去的是 Web 的动画和 SVG 工具，以及现成的组件库。分层视线、弹簧、晃动检测都是普通数学，可以直接搬。
+最初打算在 WebView 里用 Solid 2。原生 UI 只用一种语言，没有 npm 和绑定，预发布依赖也少。视线、弹簧、
+晃动检测都是普通数学，可以直接搬。
 
 ### 用到的绘制功能
 
@@ -194,22 +180,7 @@ MyGo CLI 是 `app/go.mod` 的 `tool`，和 MyGo 本身一起固定版本：`go t
 
 声音在启动时合成，用 MyGo 的 `audio` 包播放，不附带任何录音。文案是 MyGo 的 i18n 目录，只有英文。
 
-mise 任务（本地和 CI 用同样的命令）：
-
-| 任务 | 运行 |
-|---|---|
-| `mise run dev` | 在 `app` 里 `go tool mygo dev`：运行应用，改动后自动重新构建 |
-| `mise run build` | 在 `app` 里 `go tool mygo build`：生产构建，输出到 `app/build` |
-| `mise run icon` | 重画应用图标 |
-| `mise run fmt` | 在每个模块里 `golangci-lint fmt`（gofumpt + 带仓库前缀的 goimports） |
-| `mise run fmt:check` | `fmt` 会有改动时失败 |
-| `mise run lint` | 每个模块 `golangci-lint run` |
-| `mise run tidy` | 每个模块 `go mod tidy -diff` |
-| `mise run vuln` | 每个模块 `go tool govulncheck ./...` |
-| `mise run test` | 所有 Go 测试，再对 `app` 和 `sdk` 开竞态检测 |
-| `mise run check` | `fmt:check`、`lint`、`tidy`、`vuln`、`test`：CI 跑的就是这个 |
-| `mise run fuzz` | 对插件帧读取器做 30 秒模糊测试 |
-| `mise run e2e` | 构建后的应用的端到端测试 |
+任务写在 `mise.toml`，列表见 [TESTING.md](TESTING.md#命令)。
 
 `.golangci.yml`（v2 格式），所有模块共用：
 
@@ -220,4 +191,4 @@ mise 任务（本地和 CI 用同样的命令）：
 
 依赖更新：Dependabot 覆盖每个 `go.mod` 和 GitHub Actions，每周合成一组。CI 里的 `go mod tidy -diff` 抓没整理的模块。
 
-发布版在 CI 里手动触发构建（[release.yml](../../.github/workflows/release.yml)）：macOS 在 macOS runner 上构建，用 Developer ID 签名并公证；Windows 和 Linux 在 Ubuntu 上构建，Windows 安装包用 `osslsigncode` 签名；更新包用 `mygo keygen` 生成的密钥签名。插件由 [plugins.yml](../../.github/workflows/plugins.yml) 发布。测试见 [TESTING.md](TESTING.md)。
+发布版在 CI 里手动触发构建（[release.yml](../../.github/workflows/release.yml)），放进草稿 release。不做代码签名：macOS 用 ad hoc 签名，Windows 不签名。更新包用 `mygo keygen` 生成的密钥签名。插件由 [plugins.yml](../../.github/workflows/plugins.yml) 发布。测试见 [TESTING.md](TESTING.md)。

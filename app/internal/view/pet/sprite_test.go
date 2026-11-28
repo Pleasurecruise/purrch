@@ -312,3 +312,74 @@ func TestLayeredCoverage(t *testing.T) {
 		}
 	}
 }
+
+func TestThoughtCloudBesideHead(t *testing.T) {
+	for _, id := range []string{"monthly-salary-cat", "clawd", "capoo"} {
+		pose := spriteSet(t, id).Acts[act.Daydream].Frames[0]
+		head := headOf(pose)
+		b := propBox(actProps[act.Daydream], style.Prop{W: 160, H: 160}, pose)
+		if b.X < head.X+head.W/2 {
+			t.Errorf("%s: thought cloud at x %.1f sits over the head (%.1f..%.1f), not beside it", id, b.X, head.X, head.X+head.W)
+		}
+		top := min(head.Y, pose.Bounds().Y)
+		if bottom := b.Y + b.H; bottom > top+b.H*0.2 || bottom < top-b.H*0.2 {
+			t.Errorf("%s: thought cloud ends at %.1f; want it just above the art at %.1f", id, bottom, top)
+		}
+	}
+}
+
+func TestEffectsFollowSprite(t *testing.T) {
+	p, _, _ := newPet(t)
+	if fx := p.effects(); fx != (effects{}) {
+		t.Errorf("layered cat effects moved: %+v", fx)
+	}
+	p.SetStyle(spriteSet(t, "monthly-salary-cat"), nil, nil)
+	p.m.act = act.Doze
+	b := p.set.Acts[act.Doze].Frames[0].Bounds()
+	fx := p.effects()
+	if fx.ownZzz || zzzFoot.y+fx.zzz.y > b.Y+3 {
+		t.Errorf("doze zzz at %.1f, own %v; want above the head at %.1f", zzzFoot.y+fx.zzz.y, fx.ownZzz, b.Y)
+	}
+	p.SetStyle(spriteSet(t, "clawd"), nil, nil)
+	for _, a := range []act.Act{act.Thinking, act.Sleep, act.Purr} {
+		p.m.act = a
+		fx := p.effects()
+		if !fx.ownDots && !fx.ownZzz && !fx.ownHearts {
+			t.Errorf("clawd %s draws its own effect, the view adds another", a)
+		}
+	}
+}
+
+func TestThinkingDotsClearBubble(t *testing.T) {
+	for _, id := range []string{"monthly-salary-cat", "clawd", "capoo"} {
+		p, _, _ := newPet(t)
+		p.SetStyle(spriteSet(t, id), nil, nil)
+		p.m.act = act.Thinking
+		fx := p.effects()
+		head := headOf(p.set.Acts[act.Thinking].Frames[0])
+		if dotsRight := dotsEdge.x + fx.dots.x; dotsRight > head.X {
+			t.Errorf("%s: dots end at %.1f, inside the head from %.1f", id, dotsRight, head.X)
+		}
+		if bubbleY, dotsY := bubbleFoot.y+fx.bubble.y, dotsEdge.y+fx.dots.y; dotsY < bubbleY {
+			t.Errorf("%s: dots at %.1f reach into the bubble ending at %.1f", id, dotsY, bubbleY)
+		}
+		if b := p.set.Acts[act.Thinking].Frames[0].Bounds(); bubbleFoot.y+fx.bubble.y > b.Y {
+			t.Errorf("%s: bubble at %.1f covers the art from %.1f", id, bubbleFoot.y+fx.bubble.y, b.Y)
+		}
+	}
+}
+
+func TestBubbleGlides(t *testing.T) {
+	p, _, _ := newPet(t)
+	p.SetStyle(spriteSet(t, "monthly-salary-cat"), nil, nil)
+	p.m.act = act.Thinking
+	p.m.bubble = behavior.Bubble{Kind: behavior.BubbleNeedsYou}
+	p.stepEffects(frame60)
+	from := p.m.fx.bubble
+	p.m.act = act.Sleep
+	p.stepEffects(frame60)
+	to := p.effects().bubble
+	if p.m.fx.bubble == to || p.m.fx.bubble == from {
+		t.Errorf("bubble jumps from %+v to %+v", from, p.m.fx.bubble)
+	}
+}

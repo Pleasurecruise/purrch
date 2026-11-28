@@ -50,6 +50,7 @@ type Pose struct {
 	mask    *image.Alpha
 	padded  Box
 	scale   float64
+	head    *Box
 }
 
 type builder struct {
@@ -76,8 +77,9 @@ type Meta struct {
 
 // Prop is a prop's art and size in pixels.
 type Prop struct {
-	Art  *ui.Bitmap
-	W, H int
+	Art     *ui.Bitmap
+	W, H    int
+	LowLeft bool
 }
 
 // SpriteMeta is the sprite part of style.json.

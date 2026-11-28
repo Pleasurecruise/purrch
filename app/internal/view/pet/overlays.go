@@ -24,7 +24,8 @@ func (p *Pet) bubble(c *ui.Context, pl placement) {
 		text = p.opts.BubbleText(b)
 	}
 	fill, ink := bubbleColors(b.Kind)
-	cx, top := pl.at(boxW/2, 6)
+	at := p.m.fx.bubble
+	cx, top := pl.at(bubbleFoot.x+at.x, bubbleFoot.y+at.y)
 	lift := float32(0)
 	if p.snap.Action == behavior.Jump {
 		d := jumpTime(p.last.Sub(p.snap.ActionSince), p.snap.ActionRuns, p.opts.Tuning)

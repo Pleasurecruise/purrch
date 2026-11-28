@@ -287,6 +287,9 @@ func (p *Pet) step(now time.Time, dt time.Duration) bool {
 	if p.m.stepProp(p.snap.Act, ownsProp(p.set, p.snap.Act), dt) {
 		moving = true
 	}
+	if p.stepEffects(dt) {
+		moving = true
+	}
 	return moving || p.world.Busy() || p.snap.Cover != behavior.NotCovering || p.snap.PeekExiting
 }
 
@@ -312,14 +315,15 @@ func (p *Pet) paint(pt *ui.Painter, f frame, pl placement) {
 		overlay(pt, poseFor(p.green, f.pose), f, pl, stand, f.green)
 		drawSteam(pt, pl, f.steam, clock)
 	}
-	if f.hearts {
-		drawHearts(pt, pl, clock)
+	fx := p.m.fx
+	if f.hearts && !fx.ownHearts {
+		drawHearts(pt, pl, clock, fx.hearts)
 	}
-	if f.zzz {
-		drawZzz(pt, pl, clock)
+	if f.zzz && !fx.ownZzz {
+		drawZzz(pt, pl, clock, fx.zzz)
 	}
-	if f.dots {
-		drawDots(pt, pl, clock)
+	if f.dots && !fx.ownDots {
+		drawDots(pt, pl, clock, fx.dots)
 	}
 }
 

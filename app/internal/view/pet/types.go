@@ -57,6 +57,7 @@ type motionState struct {
 	facing      behavior.Side
 	bubble      behavior.Bubble
 	bubbleSince time.Time
+	fx          effects
 	act         act.Act
 	actSince    time.Time
 	fidgeting   bool
@@ -77,6 +78,7 @@ const (
 	onHead
 	byEar
 	overHead
+	besideHead
 	besideFeet
 )
 

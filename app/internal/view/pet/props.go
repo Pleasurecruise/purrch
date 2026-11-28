@@ -39,7 +39,7 @@ var actProps = map[act.Act]propUse{
 	act.Fluster:   {"eraser", inPaw},
 	act.Content:   {"flower", byEar},
 	act.Celebrate: {"confetti", overHead},
-	act.Daydream:  {"thought-cloud", overHead},
+	act.Daydream:  {"thought-cloud", besideHead},
 }
 
 var ownArt = map[act.Act]bool{act.Drink: true}
@@ -70,7 +70,7 @@ func (m *motionState) stepProp(a act.Act, own bool, dt time.Duration) bool {
 	return m.propAlpha > 0 && m.propAlpha < 0.98
 }
 
-var propSizes = map[propPlace]float64{inPaw: 12, onHead: 17, byEar: 8, overHead: 13, besideFeet: 9}
+var propSizes = map[propPlace]float64{inPaw: 12, onHead: 17, byEar: 8, overHead: 13, besideHead: 15, besideFeet: 9}
 
 func fit(pr style.Prop, size float64) (w, h float64) {
 	if pr.W >= pr.H {
@@ -83,8 +83,7 @@ func headOf(pose *style.Pose) style.Box {
 	if h, ok := pose.LayerBox("head"); ok {
 		return h
 	}
-	b := pose.Bounds()
-	return style.Box{X: b.X + b.W*0.15, Y: b.Y, W: b.W * 0.7, H: b.H * 0.4}
+	return pose.Head()
 }
 
 func propBox(use propUse, pr style.Prop, pose *style.Pose) style.Box {
@@ -101,6 +100,8 @@ func propBox(use propUse, pr style.Prop, pose *style.Pose) style.Box {
 		return style.Box{X: head.X + head.W*0.8 - w/2, Y: head.Y - h*0.3, W: w, H: h}
 	case overHead:
 		return style.Box{X: head.X + head.W*0.6 - w/2, Y: head.Y - h - 1.5, W: w, H: h}
+	case besideHead:
+		return style.Box{X: head.X + head.W*0.95, Y: min(head.Y, body.Y) - h + h*0.15, W: w, H: h}
 	case besideFeet:
 		return style.Box{X: body.X + body.W - w*0.3, Y: pose.Ground - h, W: w, H: h}
 	}
@@ -125,7 +126,7 @@ func (p *Pet) drawProp(pt *ui.Painter, pose *style.Pose, f frame, pl placement, 
 	withWhole(pt, pose, f, pl, stand, func() {
 		x, y := pl.at(b.X, b.Y)
 		r := ui.Rect{X: x, Y: y, W: float32(b.W * pl.k), H: float32(b.H * pl.k)}
-		pt.ImageRegion(pr.Art, ui.Rect{}, r, ui.ImageOptions{Tint: ui.RGBA(255, 255, 255, float32(p.m.propAlpha))})
+		pt.ImageRegion(pr.Art, ui.Rect{}, r, ui.ImageOptions{FlipX: use.place == besideHead && !pr.LowLeft, Tint: ui.RGBA(255, 255, 255, float32(p.m.propAlpha))})
 	})
 }
 

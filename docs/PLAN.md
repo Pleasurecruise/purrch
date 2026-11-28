@@ -24,8 +24,6 @@ Chinese versions are in [zh/](zh/PLAN.md). English is the source.
   take baseline triggers, and they use the same easing and timing style.
 - Plugins follow [PLUGINS.md](PLUGINS.md): protocol version 1, manifest, capabilities,
   view model, signed catalog.
-- The built-in art is for private use only ([DESIGN.md](DESIGN.md#character)). Code and
-  sounds are ours.
 
 ## Goals
 
@@ -60,7 +58,7 @@ Chinese versions are in [zh/](zh/PLAN.md). English is the source.
 - Plugins: host, Go SDK and signed catalog. Enabled plugins start with the app; the
   settings window has no plugin page.
 - Settings window: style, open at login, sound, agents, permissions.
-- Releases from CI: signed, notarised on macOS, self-updating.
+- Releases from CI, self-updating. No code signing.
 
 macOS is checked by hand. Windows, X11 and Wayland build and pass their unit tests in CI.
 What CI can't prove is on the [manual checklist](TESTING.md#manual-checklist).

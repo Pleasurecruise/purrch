@@ -231,4 +231,22 @@ func TestBuiltinProps(t *testing.T) {
 			}
 		}
 	}
+	if !sets["flat"]["thought-cloud"].LowLeft || sets["pixel"]["thought-cloud"].LowLeft {
+		t.Error("thought cloud tails: flat should lean left, pixel right")
+	}
+}
+
+func TestSpriteHeadSkipsMarks(t *testing.T) {
+	s, err := Load(builtins(t), "clawd")
+	if err != nil {
+		t.Fatal(err)
+	}
+	set, err := s.Build(s.Colors())
+	if err != nil {
+		t.Fatal(err)
+	}
+	pose := set.Acts[act.Thinking].Frames[0]
+	if h, b := pose.Head(), pose.Bounds(); h.Y <= b.Y+1 || h.W <= 0 {
+		t.Errorf("clawd thinking head %+v takes in the THINK mark above it (%+v)", h, b)
+	}
 }

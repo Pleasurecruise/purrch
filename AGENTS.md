@@ -32,8 +32,7 @@ English is the source; [docs/zh/](docs/zh/) is kept in step.
   the baseline. Every look must perform every act.
 - The plugin protocol is fixed at version 1. Changes to protocol, manifest, capabilities
   or limits are recorded in [PLUGINS.md](docs/PLUGINS.md#divergences).
-- Built-in art in `app/assets/styles` is for private use only. Don't publish builds with
-  it, and don't edit the SVGs by hand.
+- Don't edit the built-in SVGs in `app/assets/styles` by hand.
 - Tools are pinned in `mise.toml`; don't install them globally. Run `mise run fmt`,
   `mise run lint`, `mise run test`.
 - Monorepo (`go.work`): `app`, `sdk`, `plugins/*`, `tools`. `sdk`,

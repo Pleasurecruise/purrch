@@ -69,8 +69,8 @@
     "acts": {
       "life": {
         "idle": {"sheet": "main", "row": "idle", "frames": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]},
-        "sleep": {"sheet": "main", "row": "sleep"},
-        "dream": {"sheet": "main", "row": "dream"},
+        "sleep": {"sheet": "main", "row": "sleep", "prop": "own"},
+        "dream": {"sheet": "main", "row": "dream", "prop": "own"},
         "yawn": {"sheet": "main", "row": "yawn"},
         "greet": {"sheet": "main", "row": "greet"},
         "stretch": {"sheet": "main", "row": "stretch"},
@@ -101,7 +101,7 @@
         "perk": {"sheet": "main", "row": "perk"}
       },
       "touch": {
-        "purr": {"sheet": "main", "row": "purr"},
+        "purr": {"sheet": "main", "row": "purr", "prop": "own"},
         "knead": {"sheet": "main", "row": "knead"},
         "held": {"sheet": "main", "row": "held"},
         "lao-wu": {"sheet": "main", "row": "lao-wu"},
@@ -125,7 +125,7 @@
         "dropped": {"sheet": "main", "row": "dropped"}
       },
       "agent": {
-        "thinking": {"sheet": "main", "row": "thinking"},
+        "thinking": {"sheet": "main", "row": "thinking", "prop": "own"},
         "done": {"sheet": "main", "row": "done"},
         "needs-you": {"sheet": "main", "row": "needs-you", "prop": "own"},
         "slump": {"sheet": "main", "row": "slump"},

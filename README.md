@@ -11,7 +11,14 @@ mise run dev       # run the app, rebuilding on changes
 mise run build     # production build into app/build
 ```
 
-The built-in art is for private use only: don't publish builds.
+## Install
+
+Download from [Releases](https://github.com/Pleasurecruise/purrch/releases). Builds aren't
+code signed:
+
+- **macOS**: run `xattr -dr com.apple.quarantine /Applications/Purrch.app` once, or
+  right-click the app and choose Open.
+- **Windows**: in the SmartScreen prompt, choose More info → Run anyway.
 
 ## Permissions
 

@@ -6,8 +6,7 @@ Art, layers and motion rules for the cat, and the look of the settings window.
 
 - Four built-in looks in `assets/styles`: Black, the layered pixel cat (ten pose SVGs, the
   default), and three sprite characters: Monthly Salary Cat (月薪猫), Clawd and Capoo.
-- All built-in art is for private use only. Don't publish builds with it, and don't edit
-  it by hand.
+- Don't edit the built-in art by hand.
 - The look can be changed (see [Cat Styles](#cat-styles)). Behaviour doesn't change with
   the look.
 
@@ -126,22 +125,22 @@ Colours belong to the style; the user can't change them.
   sheet's `rows`, drawn at the scale of another sheet (`like`). Its cells can be bigger
   (`width`, `height`) so wide poses and marks above the head fit; they line up on the
   other sheet's centre and ground.
-- A clip with `"prop": "own"` draws its prop itself, so the view adds none.
+- A clip with `"prop": "own"` draws its own prop, dots, zzz or hearts; the view adds none.
+- A sprite's head is the top of the biggest shape in the frame. Dots go left of it, zzz
+  and hearts above it, the speech bubble above the whole frame.
 - The whole-body motion (fall, jump, squash, peek) stays, and each act adds a small move
   of its own. Layer motion, tints and steam don't apply.
-- 月薪猫 is `app/assets/styles/monthly-salary-cat`: two sheets, no stated
-  licence, private use only.
-- Clawd (`clawd`) is one sheet with a row per act, built from a CC BY 4.0 pixel
-  animation set; credit in its `NOTICE.md`. Private use only.
-- Capoo (`capoo`) is one sheet, no stated licence, private use only.
-- The `extra.webp` rows of Capoo and 月薪猫 are generated from their own sheets (CherryIN
-  image API, gpt-image-1), private use only like the rest.
+- 月薪猫 (`monthly-salary-cat`) and Capoo (`capoo`) have no stated licence. Their
+  `extra.webp` rows are generated from their own sheets (gpt-image-1).
+- Clawd (`clawd`) is one sheet with a row per act, from a CC BY 4.0 pixel animation set;
+  credit in its `NOTICE.md`.
 
 ### Props
 
 - `assets/props/pixel` and `assets/props/flat` hold the props; a style picks a set with
   `"props"`. The view's `actProps` table says which act holds which prop and where.
 - Props move with the body and fade in and out.
+- The thought cloud floats up and right of the head, tail towards it.
 
 ### All Styles
 - User styles: a folder in the user data directory (`styles/<folder>/`, the settings

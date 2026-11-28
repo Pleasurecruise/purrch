@@ -88,7 +88,7 @@
         "perk": {"sheet": "extra", "row": "perk"}
       },
       "touch": {
-        "purr": {"sheet": "extra", "row": "purr"},
+        "purr": {"sheet": "extra", "row": "purr", "prop": "own"},
         "knead": {"sheet": "extra", "row": "knead"},
         "held": {"sheet": "extra", "row": "held"},
         "lao-wu": {"sheet": "extra", "row": "lao-wu"},
@@ -116,7 +116,7 @@
         "done": {"sheet": "main", "row": "jumping", "frames": [2, 3, 4]},
         "needs-you": {"sheet": "extra", "row": "needs-you"},
         "slump": {"sheet": "extra", "row": "slump"},
-        "doze": {"sheet": "extra", "row": "doze"},
+        "doze": {"sheet": "extra", "row": "doze", "prop": "own"},
         "juggle": {"sheet": "extra", "row": "juggle"},
         "celebrate": {"sheet": "main", "row": "jumping", "frames": [0, 1, 4]}
       },

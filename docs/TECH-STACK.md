@@ -42,18 +42,10 @@ Linux uses the same values, minus what the table says is missing.
 
 ## Approaches Compared
 
-Three ways desktop pets are built:
-
-| | SVG layers | Live2D | Sprite sheet |
-|---|---|---|---|
-| Built with | Electron | Rust: GPUI for settings, NSPanel + Metal for the cat | Part of a host app |
-| How the cat moves | Code moves and bends SVG layers | Live2D model parameters | Sprite sheet, 8 × 11 cells, 73 frames |
-| Gaze | Four layers, smooth | Model parameters, smooth | 16 fixed directions |
-| New motion needs | Code | Cubism Editor modelling | New sprite sheet |
-| Size | 274 MB installed (Electron 220 MB, ffmpeg 43 MB) | 10.9 MB DMG | — |
-
-We want the motion of SVG layers without Electron's size, and process-isolated plugins
-without Live2D. So: code-driven motion on layered SVG art, drawn natively.
+Desktop pets are usually built one of three ways: SVG layers in Electron (smooth motion,
+274 MB installed), Live2D (smooth, but every motion needs Cubism Editor work) or sprite
+sheets (16 gaze steps, new art for every motion). We keep code-driven motion on layered
+SVG art and draw it natively.
 
 ## App: MyGo
 
@@ -109,15 +101,9 @@ If MyGo native UI stops being enough:
 
 ### Why not a web frontend
 
-The first plan was Solid 2 + Vercel Labs UI SDK in the WebView. Native UI is simpler:
-
-- One language. No Vite, no npm, no generated TypeScript bindings, no Go ↔ page bridge.
-- Fewer unstable parts. The web plan needed `vite-plugin-solid` 3.x (prerelease) and
-  `@ui-sdk/solid` (beta) on top of a young host.
-- The drawing API covers the cat (below), and native controls cover settings.
-
-We lose the web's animation and SVG tools and its component libraries. Layered gaze,
-springs and shake detection are plain maths and carry over.
+The first plan was Solid 2 in the WebView. Native UI means one language, no npm or
+bindings, and fewer prerelease parts. Gaze, springs and shake detection are plain maths
+and carry over.
 
 ### Drawing features we use
 
@@ -234,22 +220,7 @@ Libraries beyond MyGo and the standard library, each for one job:
 Sounds are synthesized at start-up and played with MyGo's `audio` package, so no
 recording ships. Messages are a MyGo i18n catalog, English only.
 
-mise tasks (same commands locally and in CI):
-
-| Task | Runs |
-|---|---|
-| `mise run dev` | `go tool mygo dev` in `app`: runs the app, rebuilding on changes |
-| `mise run build` | `go tool mygo build` in `app`: the production app in `app/build` |
-| `mise run icon` | Redraws the app icon |
-| `mise run fmt` | `golangci-lint fmt` in every module (gofumpt + goimports with the repo prefix) |
-| `mise run fmt:check` | Fails if `fmt` would change anything |
-| `mise run lint` | `golangci-lint run` in every module |
-| `mise run tidy` | `go mod tidy -diff` in every module |
-| `mise run vuln` | `go tool govulncheck ./...` in every module |
-| `mise run test` | Every Go test, then the race detector on `app` and `sdk` |
-| `mise run check` | `fmt:check`, `lint`, `tidy`, `vuln`, `test`: what CI runs |
-| `mise run fuzz` | 30 s of fuzzing on the plugin frame reader |
-| `mise run e2e` | The end-to-end tests of the built app |
+Tasks are in `mise.toml` and listed in [TESTING.md](TESTING.md#commands).
 
 `.golangci.yml` (v2 format), shared by all modules:
 
@@ -265,8 +236,7 @@ mise tasks (same commands locally and in CI):
 Dependency updates: Dependabot for each `go.mod` and GitHub Actions,
 grouped weekly. `go mod tidy -diff` in CI catches untidy modules.
 
-Release builds run in CI, started by hand ([release.yml](../.github/workflows/release.yml)): macOS on a
-macOS runner, signed with Developer ID and notarised; Windows and Linux on Ubuntu, the
-Windows installer signed with `osslsigncode`; update archives signed with the key from
-`mygo keygen`. Plugins are released by [plugins.yml](../.github/workflows/plugins.yml).
+Release builds run in CI, started by hand ([release.yml](../.github/workflows/release.yml)), into a
+draft release. No code signing: macOS is signed ad hoc, Windows is unsigned. Update
+archives are signed with the key from `mygo keygen`. Plugins are released by [plugins.yml](../.github/workflows/plugins.yml).
 Tests: [TESTING.md](TESTING.md).

@@ -59,7 +59,6 @@ Examples:
 | Jump | Pose and offset at each timeline point (0, 140, 300, 500, 660, 860, 1040 ms) |
 | Agent states | Every hook event maps to its state; "waiting for input" notification ignored; 1600 ms ignore window after complete |
 | Covering motion | Starts 400 ms after the window moves, ends at 3600 ms; `Escape` cancels; second request queues 900 ms |
-
 | Extensions | Each plays from its trigger and not from a near miss: ear flick and its rest, startle only within 0.8 sizes, stalk only at or below the head, greet only after a long sleep, content after a long purr, dream only asleep and ended by a key, shake off only after 200 px, paw at an edge, side-eye toward the pressed side, groom after drinking and after some drops but not after a fall nobody caused, yawn after a short sleep, slow blink and head tilt on a resting cursor and not again within their rest, kneading only after 5 s of purring |
 | Surfaces | A dragged window drops the cat smoothly to the Dock, never moving it up or more than one frame of fall at a time; a window sliding sideways under it leaves it in place. At a window edge the cat both steps off to the Dock and stops to paw (over seeds); it jumps up onto a window 130 px above but never 230 px; walking into a window side it sometimes crouches and jumps onto the top and sometimes walks past, never moving more than a frame of fall at a time. While moving, keys, the wheel and petting don't pose it |
 | Extension art | The sail is grafted into every built-in style as an outlined layer; a pose without the anchor doesn't get it |

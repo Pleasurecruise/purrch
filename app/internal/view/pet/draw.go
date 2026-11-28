@@ -208,7 +208,7 @@ func drawPixels(p *ui.Painter, pl placement, rows []string, x, y, size float64, 
 	}
 }
 
-func drawHearts(p *ui.Painter, pl placement, clock time.Duration) {
+func drawHearts(p *ui.Painter, pl placement, clock time.Duration, at vec) {
 	type heart struct{ x, y, w float64 }
 	hearts := []heart{{21, 8, 7.4}, {26.5, 7, 5.9}, {18, 10.5, 5}}
 	for i, h := range hearts {
@@ -219,13 +219,13 @@ func drawHearts(p *ui.Painter, pl placement, clock time.Duration) {
 		}
 		s := stepped(heartScale, d, heartPeriod, 4)
 		size := h.w / 8 * s
-		x := h.x + stepped(heartMoveX, d, heartPeriod, 4) + h.w*(1-s)/2
-		y := h.y + stepped(heartMoveY, d, heartPeriod, 4) + h.w*0.75*(1-s)/2
+		x := at.x + h.x + stepped(heartMoveX, d, heartPeriod, 4) + h.w*(1-s)/2
+		y := at.y + h.y + stepped(heartMoveY, d, heartPeriod, 4) + h.w*0.75*(1-s)/2
 		drawPixels(p, pl, heartPixels, x, y, size, ui.RGBA(255, 90, 121, float32(a)), ui.RGBA(255, 255, 255, float32(a)))
 	}
 }
 
-func drawZzz(p *ui.Painter, pl placement, clock time.Duration) {
+func drawZzz(p *ui.Painter, pl placement, clock time.Duration, at vec) {
 	type z struct{ x, y, size float64 }
 	zs := []z{{23, 12, 7}, {27.5, 9.5, 5.5}, {19.5, 15, 4.5}}
 	for i, g := range zs {
@@ -236,17 +236,17 @@ func drawZzz(p *ui.Painter, pl placement, clock time.Duration) {
 		}
 		s := stepped(zzzScale, d, zzzPeriod, 4)
 		px := g.size * 0.7 / 5 * s
-		x := g.x + stepped(zzzMoveX, d, zzzPeriod, 4)
-		y := g.y + stepped(zzzMoveY, d, zzzPeriod, 4)
+		x := at.x + g.x + stepped(zzzMoveX, d, zzzPeriod, 4)
+		y := at.y + g.y + stepped(zzzMoveY, d, zzzPeriod, 4)
 		drawPixels(p, pl, zPixels, x, y, px, ui.RGBA(17, 17, 17, float32(a)), ui.RGBA(255, 255, 255, float32(a)))
 	}
 }
 
-func drawDots(p *ui.Painter, pl placement, clock time.Duration) {
+func drawDots(p *ui.Painter, pl placement, clock time.Duration, at vec) {
 	const dot, gap, padX, padY = 2.5, 1.5, 3.5, 2.5
 	w := 3*dot + 2*gap + 2*padX
-	x0 := boxW/2 - boxW*0.39 - 9.5 - w/2
-	y0 := 3.5
+	x0 := at.x + boxW/2 - boxW*0.39 - 9.5 - w/2
+	y0 := at.y + 3.5
 	bx, by := pl.at(x0, y0)
 	p.Fill(ui.Rect{X: bx, Y: by, W: float32(w * pl.k), H: float32((dot + 2*padY) * pl.k)}, ui.RGBA(255, 255, 255, 1), 0)
 	for i := range 3 {
