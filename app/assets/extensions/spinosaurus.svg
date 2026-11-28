@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50" data-pose="idle" data-anchor="breathe">
+ <g id="spino-sail" data-pivot="22.5 32">
+  <path fill="#8FA89F" d="M-1 14h1v8h-1zM0 11h1v11h-1zM1 8h1v14h-1zM3 5h1v17h-1zM4 3h1v19h-1zM5 2h1v20h-1zM7 1h1v21h-1zM8 0h1v22h-1zM9 -1h1v23h-1zM11 -2h1v24h-1zM12 -2h1v24h-1zM13 -2h1v24h-1zM15 -2h1v24h-1zM16 -2h1v24h-1zM17 -2h1v24h-1zM19 -1h1v23h-1zM20 0h1v22h-1zM21 1h1v21h-1zM23 2h1v20h-1zM24 3h1v19h-1zM25 5h1v17h-1zM27 8h1v14h-1zM28 11h1v11h-1zM29 14h1v8h-1z"/>
+  <path fill="#5C7A71" d="M2 3h1v19h-1zM6 -2h1v24h-1zM10 -4h1v26h-1zM14 -5h1v27h-1zM18 -4h1v26h-1zM22 -2h1v24h-1zM26 3h1v19h-1z"/>
+ </g>
+</svg>

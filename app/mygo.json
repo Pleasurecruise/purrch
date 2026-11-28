@@ -1,0 +1,26 @@
+{
+  "name": "Purrch",
+  "slug": "purrch",
+  "identifier": "com.pleasurecruise.purrch",
+  "version": "0.1.0",
+  "copyright": "© 2026 Pleasurecruise",
+  "out": "build",
+  "icon": "assets/icon.png",
+  "i18n": {
+    "dir": "locales",
+    "source": "en"
+  },
+  "macos": {
+    "minimumSystemVersion": "12.0",
+    "infoPlist": {
+      "LSUIElement": true
+    }
+  },
+  "updates": {
+    "publicKey": "eEj2Ffvse/TgenM/izqmqgY2aZHncE6DDPRtJ2PGhJg=",
+    "github": "Pleasurecruise/purrch"
+  },
+  "windows": {
+    "installerInclude": "assets/windows.nsh"
+  }
+}

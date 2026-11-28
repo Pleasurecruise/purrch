@@ -1,144 +1,272 @@
-# 技术栈与选型理由
+# Tech Stack
 
-本文记录 Purrch 为什么选这套技术栈、放弃了哪些方案，以及每项选择的风险和退路。所有版本和能力都在 2026-11-27 核实过，后续如有变化，直接改写本文，不追加修订记录。
+What we use, what we rejected, and what we do if a choice fails. Checked on 2026-11-27.
+When something changes, rewrite this file; do not append.
 
-## 结论
+## Summary
 
-| 层 | 选择 |
+| Part | Choice |
 |---|---|
-| 桌面框架 | [MyGo](https://github.com/egoist/mygo)（Go），使用 Web 前端模式 |
-| 宠物渲染 | 分层 SVG，由 `requestAnimationFrame` 循环直接写 transform |
-| 前端框架 | Solid 2 + Vite |
-| 交互组件 | Vercel Labs UI SDK（`@ui-sdk/solid`），只用于设置界面 |
-| 全局键盘监听 | MyGo 原生模块，macOS 上用 Swift 调 `CGEventTap` |
-| AI 编程助手状态 | Go 侧本机 HTTP 服务接收 hook，必要时监听会话日志 |
-| 首发平台 | macOS 12+（Apple Silicon 与 Intel） |
+| App | [MyGo](https://github.com/egoist/mygo), Go |
+| Cat and settings window | MyGo native UI. No WebView |
+| Cat drawing | Layered SVG art, moved with `Painter` transforms every frame |
+| Global keys and mouse | `inputhook`, a pure Go package: `purego`, `x/sys/windows`, `xgb`, `go-evdev` |
+| AI agent state | Local HTTP server for hooks, plus session log watching |
+| Plugins | Separate processes using plugin protocol v1 |
+| Lint, format, dev tools | `golangci-lint` v2 (lint + gofumpt/goimports), Go `tool` directive, pinned with `mise` |
+| Platforms | macOS 12+, Windows 10/11, Linux (X11 and Wayland); x64 and ARM64 |
 
-## 先看三个参考项目
+Everything is Go. There is no JavaScript, TypeScript or Rust code: the app follows MyGo's
+native template, with its config in `app/mygo.json` and the MyGo CLI as a Go tool
+([ADR-0004](adr/0004-native-scaffold.md)). TypeScript only comes in if we fall back to a
+web frontend (see [Fallback](#fallback)).
 
-做这个项目之前，拆解了三个同类产品。它们的差别决定了 Purrch 的取舍。
+Behaviour follows [BEHAVIORS.md](BEHAVIORS.md) and plugins follow
+[PLUGINS.md](PLUGINS.md). See [PLAN.md](PLAN.md#rules).
 
-| | Comnyang 0.2.3 | BongoCat v2 | Codex Pets |
+## Platforms
+
+All three from the first release. MyGo builds and packages for each, and its docs use a
+desktop pet as the example for click-through windows on all three.
+
+| | macOS | Windows | Linux X11 | Linux Wayland |
+|---|---|---|---|---|
+| Transparent, on top, no taskbar entry | Yes | Yes | Yes | Only with layer shell (KDE Plasma, Sway, Hyprland, COSMIC) and `libgtk-layer-shell`. Not on GNOME |
+| Over full-screen apps | Yes (accessory app + all workspaces) | Topmost window; not over exclusive full-screen games | Yes | With layer shell, yes |
+| Click-through outside the cat | Yes | Yes (MyGo polls every 15.6 ms internally) | Yes (SHAPE extension) | Yes (input region) |
+| Global keys and mouse buttons | `CGEventTap` via `purego`, needs Input Monitoring | Low-level hooks, no permission | XRecord via `xgb` | evdev via `go-evdev`, user must be in the `input` group |
+| Other windows' edges (for walking) | `CGWindowListCopyWindowInfo`, bounds need no permission | `EnumWindows` + DWM bounds | `_NET_CLIENT_LIST` via `xgb` | Not available; screen edges and Dock/taskbar only |
+| Cursor position for gaze | Yes | Yes | Yes | No global position. Gaze only follows while the cursor is over the cat |
+
+Linux uses the same values, minus what the table says is missing.
+
+## Approaches Compared
+
+Three ways desktop pets are built:
+
+| | SVG layers | Live2D | Sprite sheet |
 |---|---|---|---|
-| 框架 | Electron 28 | 纯 Rust：GPUI 画设置界面，猫的窗口用 NSPanel + Metal | Codex 应用内置功能 |
-| 猫怎么动 | 程序化 SVG：代码实时移动、变形各图层 | Live2D 网格变形，驱动模型参数 | 逐帧雪碧图：8 × 11 格，73 帧 |
-| 视线跟随 | 四层视差，连续 | 模型参数绑定，连续 | 16 个方向的预画帧，离散 |
-| 加一个新动作 | 写代码 | 在 Cubism Editor 里给模型补动作 | 重新生成雪碧图 |
-| 安装体积 | 274 MB（Electron 220 MB，ffmpeg 43 MB） | DMG 10.9 MB | 不适用 |
+| Built with | Electron | Rust: GPUI for settings, NSPanel + Metal for the cat | Part of a host app |
+| How the cat moves | Code moves and bends SVG layers | Live2D model parameters | Sprite sheet, 8 × 11 cells, 73 frames |
+| Gaze | Four layers, smooth | Model parameters, smooth | 16 fixed directions |
+| New motion needs | Code | Cubism Editor modelling | New sprite sheet |
+| Size | 274 MB installed (Electron 220 MB, ffmpeg 43 MB) | 10.9 MB DMG | — |
 
-Purrch 要的是 Comnyang 那种细腻程度，但不想要它的体积；想要 BongoCat 的工程结构，但不想背 Live2D 的建模成本。所以选择：**系统 WebView + 程序化 SVG**。
+We want the motion of SVG layers without Electron's size, and process-isolated plugins
+without Live2D. So: code-driven motion on layered SVG art, drawn natively.
 
-## 桌面框架：MyGo
+## App: MyGo
 
-### 为什么选它
+### Why
 
-桌宠对窗口的要求很特殊。下表列出 MyGo 文档里对应的能力（见 `docs-zh/windows.md`、`docs-zh/native.md`、`docs-zh/app.md`）。
+A desktop pet needs odd window behaviour. MyGo has all of it (`docs-zh/windows.md`,
+`docs-zh/native.md`, `docs-zh/app.md`):
 
-| 桌宠需要 | MyGo 提供 |
+| Need | MyGo API |
 |---|---|
-| 透明、无边框、无阴影 | `Transparent`、`Frameless`、`DisableShadow` |
-| 始终置顶 | `AlwaysOnTop` |
-| 猫身上能点，空白处穿透 | `SetInputRegion`：只让指定区域接收点击，其余穿透；另有 `IgnoreMouseEvents` |
-| 全屏应用上方也可见 | 应用设为 `ActivationPolicyAccessory` 后调用 `SetVisibleOnAllWorkspaces` |
-| 不在 Dock 显示 | `ActivationPolicyAccessory` |
-| 读取全局鼠标位置 | `mygo.Screen.CursorScreenPoint()` |
-| 引导用户开权限 | 官方 `permissionflow` 插件：辅助功能、屏幕录制、输入监控 |
-| 托盘、全局快捷键、自动更新、打包签名 | 内置 |
+| Transparent, no frame, no shadow | `Transparent`, `Frameless`, `DisableShadow` |
+| Always on top | `AlwaysOnTop` |
+| Click the cat, click through elsewhere | `HitTest` on the cat; `SetInputRegion`, `IgnoreMouseEvents` on the window |
+| Show over full-screen apps | `SetVisibleOnAllWorkspaces` + `ActivationPolicyAccessory` |
+| No Dock icon | `ActivationPolicyAccessory` |
+| Cursor position anywhere | `mygo.Screen.CursorScreenPoint()` |
+| Ask for permissions | `permissionflow` plugin (Accessibility, Screen Recording, Input Monitoring) |
+| Tray, shortcuts, updates, packaging, signing | Built in |
 
-另外几个因素：
+Also:
 
-- **体积**：使用系统 WebView（macOS 上是 WKWebView），不自带浏览器内核，量级和 Tauri 相当。
-- **纯 Go、不需要 cgo**：可以交叉编译，后端逻辑（状态机、hook 服务、日志监听）用 Go 写起来很直接。
-- **`SetInputRegion` 是关键优势**：Electron 要靠 `setIgnoreMouseEvents(true, { forward: true })` 加轮询，Tauri 要自己根据鼠标位置反复切换穿透状态。MyGo 可以直接声明"这块区域接收点击"。
+- Small: MyGo draws the UI itself, no browser engine.
+- Pure Go, no cgo. One language from logic to drawing.
+- `HitTest` gives the click region directly. Electron needs
+  `setIgnoreMouseEvents(true, { forward: true })` plus polling; Tauri needs click-through
+  toggled as the cursor moves.
 
-### 风险
+### Risks
 
-- **项目很新**：2026-09-26 建仓，当前版本 v0.10.0（2026-11-17），约 180 个未关闭 issue，API 还在变。
-- **原生模块是实验性的**：文档明确写"可能在任意发布版本中出现破坏性变化"。而全局键盘监听正好要靠它。
-- **透明窗口里的 WebView 行为没有现成案例**：没找到用 MyGo 做透明悬浮窗口的公开项目。
+- Young: created 2026-09-26, v0.10.0 on 2026-11-17, about 180 open issues, APIs change.
+- We found no public overlay app built on MyGo native UI.
 
-### 退路
+### Fallback
 
-P0 阶段专门验证上述风险（见 [PLAN.md](PLAN.md#p0-可行性验证)）。如果 MyGo 不行，退到 **Tauri 2**：
+If MyGo native UI stops being enough:
 
-- 前端代码（Solid + SVG）原样保留，只替换宿主。
-- BongoCat v1 已经证明 Tauri 能做透明、置顶、穿透的桌宠。
-- 全局键盘用 Rust 的 `rdev` 或直接调 `CGEventTap`。
+1. MyGo with a web frontend in the system WebView, written in TypeScript (Solid 2 +
+   Vite). Host, state machine and `inputhook` stay; only drawing is rewritten.
+2. Tauri 2 with the same frontend. Tauri can run a transparent, always-on-top,
+   click-through pet. Input would move to Rust (`rdev`).
 
-### 放弃的方案
+### Rejected
 
-- **Electron**：Comnyang 的 274 MB 里有 220 MB 是 Electron 本身。对一个常驻后台的小工具，这个体积和内存占用不划算。
-- **GPUI**：能画静态 SVG 图标，但没有 DOM，也没有 CSS 和 JS 动画；每一帧都得自己算变换、再交给 `resvg` 之类重新光栅化。透明悬浮窗口也没有现成支持，BongoCat v2 用了 GPUI，但猫的窗口还是另写了 NSPanel + Metal（见其 ADR-0003）。
-- **原生 Swift / AppKit**：渲染上限最高，但放弃了跨平台，也放弃了 Web 生态里成熟的 SVG 动画能力。
+- Electron: 220 MB of a 274 MB install. Too big for something open all day.
+- GPUI: made for editor-like apps; a pet would use it for settings only and draw the
+  cat in a separate NSPanel + Metal window.
+- Swift / AppKit: most control, but macOS only.
+- A Swift native module for input: macOS only.
+- A Rust native module (`rdev`): works, but adds a second language, cargo, and MyGo's
+  native modules, which are marked experimental. Pure Go does the same job.
 
-## 宠物渲染：分层 SVG
+## UI: MyGo Native UI
 
-### 为什么不用 Live2D
+### Why not a web frontend
 
-- 每加一个新动作都要在 Cubism Editor 里建模，个人项目维护不动。
-- 还要引入 Cubism Core 的 FFI 和单独的 GPU 渲染路径，正是 BongoCat 离开 WebView 的原因。
+The first plan was Solid 2 + Vercel Labs UI SDK in the WebView. Native UI is simpler:
 
-### 为什么不用逐帧雪碧图
+- One language. No Vite, no npm, no generated TypeScript bindings, no Go ↔ page bridge.
+- Fewer unstable parts. The web plan needed `vite-plugin-solid` 3.x (prerelease) and
+  `@ui-sdk/solid` (beta) on top of a young host.
+- The drawing API covers the cat (below), and native controls cover settings.
 
-- 视线跟随只能做成离散方向。Codex Pets 是 16 个方向，看起来是"跳着转"。
-- 每加一个动作都要重新出图。
-- 适合 AI 生成美术，但不适合需要连续、可调参数的动作。
+We lose the web's animation and SVG tools and its component libraries. Layered gaze,
+springs and shake detection are plain maths and carry over.
 
-### 分层 SVG 的做法
+### Drawing features we use
 
-- 猫按语义拆成图层，例如身体、脸、眼睛、左右瞳孔、耳朵、尾巴、四条腿，每层一个固定的 `id`。图层规范见 [PLAN.md](PLAN.md#美术与图层规范)。
-- 动作就是改这些图层的 `transform`、透明度和少量路径。
-- 视线跟随用分层视差：不同图层朝鼠标方向偏移的幅度和跟随速度不同，眼睛动得多、身体动得少，层与层之间的速度差就产生了"转头看你"的立体感。
-- 美术用矢量，绕开像素画这个短板。
+From `docs-zh/ui/drawing.md`, `docs-zh/ui/image.md`, `docs-zh/ui/motion.md`:
 
-## 前端：Solid 2 + Vite
+| Need | MyGo |
+|---|---|
+| Shapes from art | `ui.ParsePath` reads SVG path data; `ui.ParseSVG` draws paths, groups, `use`, transforms, gradients, opacity, clip paths, masks |
+| Move and rotate layers | `Painter.Transform` with `ui.Translation`, `ui.Scaling`, `ui.Rotation`, joined with `Then` |
+| Bend shapes | Build or edit a `ui.Path` each frame and `FillPath` it |
+| Per-frame motion | Read `p.Now()` in `Draw`, call `p.AnimationFrame()` while moving |
+| Springs and easing | Springs (stiffness, damping, mass), easing curves, keyframes, timelines |
+| Click only on the cat | `HitTest`, `Path.Contains` |
+| Reduce Motion | `c.Preferences().ReduceMotion` |
 
-### 为什么不是 Svelte
+MyGo does not draw SVG text, embedded images, patterns, markers or filters. The art must
+not use them ([DESIGN.md](DESIGN.md#pose-files)).
 
-不是非用 Svelte 不可。MyGo 文档写明不限制前端工具：开发时给一个可加载的 URL，构建时给一个产物目录就行。新项目默认的是 TypeScript + Vite。
+## Cat Drawing: Layered SVG Art
 
-选 Solid 2 的理由：
+### Why not Live2D
 
-- **细粒度响应式，没有虚拟 DOM**：桌宠的状态变化很频繁（鼠标、按键、AI 状态），Solid 只更新真正变化的节点。
-- **和我其他项目统一**：vesper-cloud 也在 Solid 上，之前就计划迁到 Solid 2 + UI SDK。
-- **之前的阻碍在这里不存在**：vesper-cloud 升不了 Solid 2，是因为 Void 框架的 `@void/solid` 只支持 Solid 1，难点在 SSR 和 islands 延迟水合。Purrch 是纯客户端单页应用，没有 SSR，也不用 Void。
+- Every new motion needs Cubism Editor work. Too much for one person.
+- It needs Cubism Core FFI and its own GPU path, outside any WebView.
 
-### 当前版本状态（2026-11-27）
+### Why not a sprite sheet
 
-| 包 | 版本 | 说明 |
+- Gaze becomes steps; sprite sheets have 16.
+- Every new motion needs new art.
+- Fine for generated art, bad for motion with tunable numbers.
+
+Sprite sheets are still a second kind of style, for characters drawn as whole frames
+([DESIGN.md](DESIGN.md#sprite-styles)). Each frame is drawn as one layer, so the whole-cat
+motion works on it. Sheets are decoded with `golang.org/x/image/webp`.
+
+### How
+
+- The cat is pixel art in SVG, split into named layers ([DESIGN.md](DESIGN.md#character)).
+- Each frame, layers are drawn in order, each with its own transform; the outline is a
+  grown copy drawn under the whole cat first, since MyGo has no SVG filters.
+- Gaze: each layer follows the cursor with its own offset and speed.
+
+## Global Input: Pure Go Package
+
+MyGo has `GlobalShortcut`, which registers fixed key combos, but no listener for every key
+and mouse button. So we write one: `app/internal/inputhook`, a pure Go package.
+
+| OS | How | Library |
 |---|---|---|
-| `solid-js`、`@solidjs/web` | 2.0.4 | 2.0.0 于 2026-11-17 正式发布 |
-| `vite-plugin-solid` | 3.0.0-next.27 | 支持 Solid 2 的 3.x **仍是预发布**；正式版 2.11.x 只支持 Solid 1 |
-| `@ui-sdk/solid`、`@ui-sdk/core` | 0.1.0-beta.17 | **仍是 beta**，peer 依赖要求 Solid 2 |
+| macOS | `CGEventTapCreate` listen-only tap on its own locked OS thread with a `CFRunLoop` | [`purego`](https://github.com/ebitengine/purego) (Apache-2.0), already a MyGo dependency |
+| Windows | `SetWindowsHookEx` `WH_KEYBOARD_LL` and `WH_MOUSE_LL`, message loop on a locked thread, `syscall.NewCallback` | `golang.org/x/sys/windows` (BSD-3) |
+| Linux X11 | RECORD extension, key and button events only | [`jezek/xgb`](https://github.com/jezek/xgb) (BSD-3) |
+| Linux Wayland | Read `/dev/input/event*` keyboards and mice | [`holoplot/go-evdev`](https://github.com/holoplot/go-evdev) (MIT) |
 
-### 使用规则
+- Pure Go, no cgo, like MyGo. Cross-compiles from any machine.
+- The OS callback maps the event to an anonymous edge right away and drops the key
+  code. Nothing with key identity leaves the callback
+  ([ARCHITECTURE.md](ARCHITECTURE.md#input-privacy-boundary)).
+- Callbacks return immediately (the event is pushed into a buffered channel). A slow
+  callback would make the OS disable the tap (macOS) or the hook (Windows). The module
+  re-enables the macOS tap when it gets `kCGEventTapDisabledByTimeout`.
+- macOS: the user grants Input Monitoring; `permissionflow` walks them through it.
+  Windows and X11 need nothing. Wayland: the user must be in the `input` group; settings
+  explains how.
+- Cost: we own a few hundred lines per OS. They are small, isolated in one module, and
+  tested on their own.
+- Rejected: libuiohook (`uiohook-napi` for Node) needs cgo and is
+  LGPL-3.0. `rdev` needs Rust.
 
-- **动画循环不走响应式**：`requestAnimationFrame` 里直接写 SVG 元素的 `transform`，不通过 signal。Solid 2 的更新是批量的，`set` 之后要到下一个微任务才能读到新值，放进逐帧循环会引入不必要的延迟和调度开销。
-- **响应式只管"状态"**：当前行为（睡觉、打字、AI 思考中等）、设置项、面板开关用 signal；"这一帧瞳孔偏移多少"不用。
+## AI Agent State
 
-## 交互组件：Vercel Labs UI SDK
+See [ARCHITECTURE.md](ARCHITECTURE.md#ai-agent-integration). Deleting an app must not
+leave its hooks in `~/.claude/settings.json`, so settings has "remove all hooks" and the
+README has uninstall steps.
 
-- UI SDK 是 headless 交互行为库，负责键盘操作、焦点管理、关闭逻辑和 ARIA，不带样式。注意它不是 Vercel AI SDK。
-- **只用在设置界面和菜单**：对话框、下拉框、开关、标签页等。宠物窗口里不用任何组件库。
-- 样式自己写，跟随系统强调色（MyGo 通过 `--mygo-accent` CSS 变量提供）。
-- **退路**：如果 `@ui-sdk/solid` 的 beta 版有问题，可以改用只依赖 `@ui-sdk/core` 的 `@ui-sdk/web` 自定义元素，或者设置界面先手写。
+## Plugins: Protocol Version 1
 
-## 全局键盘监听：MyGo 原生模块
+- Separate processes, length-prefixed JSON over stdin and stdout, declared capabilities,
+  a fixed view model, a Minisign-signed catalog. Dynamic libraries have no stable ABI and
+  a crash takes down the host; WebAssembly adds a second runtime too early. The same holds for Go
+  `plugin` or cgo.
+- Plugins written for protocol version 1 run in Purrch.
+- MyGo also has "plugins" such as `permissionflow`. Those are Go packages built into the
+  app and have nothing to do with Purrch plugins.
 
-- MyGo 没有内置全局键盘监听，需要写一个原生模块：在 Go 里声明接口，用 Swift 实现，内部调 `CGEventTap`。
-- 需要用户授予"输入监控"权限，用 `permissionflow` 引导。
-- **隐私边界**：原生模块只向 Go 侧报告"有一次按键""按下或松开"，外加少数几个特殊键（空格、回车、退格、Esc）。字母、符号和输入内容从一开始就不读取。这一条借鉴 BongoCat v2 插件协议的做法：键位信息在最底层就丢掉，后面的任何代码都拿不到。
+## Toolchain
 
-## AI 编程助手状态
+`mise.toml` at the repo root pins everything:
 
-- Go 侧在 `127.0.0.1` 上起一个只监听本机的 HTTP 服务。
-- 给 Claude Code、Codex 等注册 hook：hook 命令把事件名、session ID、工作目录 POST 过来。可以直接用一行 `curl`，不依赖 Node。
-- 作为补充，可以监听 `~/.claude/projects/*.jsonl` 和 `~/.codex/sessions`，只读取消息类型、是否调用了工具、`stop_reason`，用来推断"思考中""工作中""完成""等待输入"。
-- **不读取也不保存对话内容。**
-- **卸载**：Comnyang 的教训是直接删除应用不会移除 hook。Purrch 在设置里提供"移除所有 hook"，并在文档里写明卸载步骤。
+| Tool | Why |
+|---|---|
+| Go (current stable, exact version in `mise.toml`) | Builds all modules; `go.work`; `tool` directive (needs 1.24+) |
+| golangci-lint v2.15 | Lint and format, one binary, same version everywhere |
 
-## 工具链
+Go dev tools that are Go packages (`govulncheck`) are declared with
+`go get -tool` in `tools/go.mod` and run with `go tool <name>`. golangci-lint is a pinned
+binary from mise rather than a `go tool` dependency, so its own dependencies don't mix
+into `tools/go.mod`.
 
-- Go 和 Bun 用 mise 管理，与本机其他项目一致。
-- MyGo 新项目默认用 Bun 跑前端脚本（`devCommand`、`buildCommand`）。是否换成 pnpm，在 P0 阶段确认：如果 MyGo 的代码生成或打包依赖 Bun，就保留 Bun。
-- 代码检查和测试的具体工具，在项目脚手架建立时确定，并写入 README。
+The MyGo CLI is a `tool` of `app/go.mod`, pinned with MyGo itself: `go tool mygo dev`,
+`go tool mygo build`, and `go tool mygo generate` for the i18n accessors.
+
+Libraries beyond MyGo and the standard library, each for one job:
+
+| Library | For |
+|---|---|
+| `ebitengine/purego` | CGEventTap and CGWindowList on macOS, without cgo |
+| `golang.org/x/sys/windows` | Low-level hooks and EnumWindows on Windows |
+| `jezek/xgb` | X11 RECORD and window geometry |
+| `holoplot/go-evdev` | `/dev/input` under Wayland |
+| `aead.dev/minisign` | Verifying (and, in tools, signing) the plugin catalog |
+| `go-json-experiment/json` | Plugin protocol JSON in `sdk`. Same API as `encoding/json/v2`; switch the import once that no longer needs `GOEXPERIMENT=jsonv2` |
+
+Sounds are synthesized at start-up and played with MyGo's `audio` package, so no
+recording ships. Messages are a MyGo i18n catalog, English only.
+
+mise tasks (same commands locally and in CI):
+
+| Task | Runs |
+|---|---|
+| `mise run dev` | `go tool mygo dev` in `app`: runs the app, rebuilding on changes |
+| `mise run build` | `go tool mygo build` in `app`: the production app in `app/build` |
+| `mise run icon` | Redraws the app icon |
+| `mise run fmt` | `golangci-lint fmt` in every module (gofumpt + goimports with the repo prefix) |
+| `mise run fmt:check` | Fails if `fmt` would change anything |
+| `mise run lint` | `golangci-lint run` in every module |
+| `mise run tidy` | `go mod tidy -diff` in every module |
+| `mise run vuln` | `go tool govulncheck ./...` in every module |
+| `mise run test` | Every Go test, then the race detector on `app` and `sdk` |
+| `mise run check` | `fmt:check`, `lint`, `tidy`, `vuln`, `test`: what CI runs |
+| `mise run fuzz` | 30 s of fuzzing on the plugin frame reader |
+| `mise run e2e` | The end-to-end tests of the built app |
+
+`.golangci.yml` (v2 format), shared by all modules:
+
+- Formatters: `gofumpt`, `goimports` (local prefix `github.com/Pleasurecruise/purrch`).
+- Linters: the standard set (`govet`, `staticcheck`, `errcheck`, `ineffassign`,
+  `unused`) plus `revive`, `gocritic`, `errorlint`, `bodyclose`, `noctx`, `misspell`,
+  `gosec`.
+- `depguard` enforces the package boundaries: `sdk`, `inputhook` and `desktop` can't import
+  the rest of the app or MyGo; `behavior` can't import `view`.
+- `forbidigo` blocks `time.Now` in `behavior` and `view` (use the injected clock) and
+  `fmt.Print*` outside `tools`.
+
+Dependency updates: Dependabot for each `go.mod` and GitHub Actions,
+grouped weekly. `go mod tidy -diff` in CI catches untidy modules.
+
+Release builds run in CI, started by hand ([release.yml](../.github/workflows/release.yml)): macOS on a
+macOS runner, signed with Developer ID and notarised; Windows and Linux on Ubuntu, the
+Windows installer signed with `osslsigncode`; update archives signed with the key from
+`mygo keygen`. Plugins are released by [plugins.yml](../.github/workflows/plugins.yml).
+Tests: [TESTING.md](TESTING.md).

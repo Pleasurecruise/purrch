@@ -1,0 +1,75 @@
+# Pinned toolchain and every task, the same locally and in CI. Nothing here is
+# installed globally: `mise install` puts these versions in this project only.
+
+[tools]
+go = "1.27.4"
+golangci-lint = "2.15.0"
+
+[env]
+# Every module of go.work. Tasks that run per module loop over these in bash,
+# which the Windows runners also have.
+MODULES = "app sdk plugins/counter tools"
+
+# App
+
+[tasks.dev]
+description = "Run the app, rebuilding on changes"
+dir = "app"
+run = "go tool mygo dev"
+
+[tasks.build]
+description = "Build the production app into app/build"
+dir = "app"
+run = "go tool mygo build"
+
+[tasks.icon]
+description = "Redraw the app icon"
+dir = "app"
+run = "go run ./cmd/icon"
+
+# Checks
+
+[tasks.fmt]
+description = "Format every module (gofumpt + goimports)"
+shell = "bash -c"
+run = 'for m in $MODULES; do (cd "$m" && golangci-lint fmt ./...) || exit 1; done'
+
+[tasks."fmt:check"]
+description = "Fail if formatting would change anything"
+shell = "bash -c"
+run = 'for m in $MODULES; do (cd "$m" && golangci-lint fmt --diff ./...) || exit 1; done'
+
+[tasks.lint]
+description = "golangci-lint in every module"
+shell = "bash -c"
+run = 'for m in $MODULES; do (cd "$m" && golangci-lint run ./...) || exit 1; done'
+
+[tasks.tidy]
+description = "Fail if go.mod or go.sum of any module is not tidy"
+shell = "bash -c"
+run = 'for m in $MODULES; do (cd "$m" && GOWORK=off GOFLAGS=-mod=mod go mod tidy -diff) || exit 1; done'
+
+[tasks.vuln]
+description = "govulncheck in every module"
+shell = "bash -c"
+run = 'for m in $MODULES; do go -C tools tool govulncheck -C "../$m" ./... || exit 1; done'
+
+[tasks.test]
+description = "Every test, then the race detector on app and sdk"
+shell = "bash -c"
+run = [
+  'go test $(printf "./%s/... " $MODULES)',
+  "go test -race ./app/... ./sdk/...",
+]
+
+[tasks.fuzz]
+description = "Fuzz the plugin frame reader for 30 s"
+run = "go test -run '^$' -fuzz FuzzReadFrame -fuzztime 30s ./sdk/protocol"
+
+[tasks.e2e]
+description = "Drive the built app through MyGo's automation plugin"
+run = "go test -tags e2e -count=1 ./app/e2e"
+
+[tasks.check]
+description = "What CI runs: format check, lint, tidy, govulncheck, tests"
+depends = ["fmt:check", "lint", "tidy", "vuln", "test"]

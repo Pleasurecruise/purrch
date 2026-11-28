@@ -1,0 +1,16 @@
+{
+  "metadata": {
+    "id": "com.purrch.counter",
+    "name": "Counter",
+    "description": "Counts keystrokes today.",
+    "version": "1.0.0",
+    "app_versions": ">=0.1.0",
+    "protocol_version": 1,
+    "entry": "counter",
+    "icon": { "type": "emoji", "value": "🔢" },
+    "capabilities": ["model_ui", "persistent_state", "input_activity_v1", "localized_views_v1"],
+    "localizations": {
+      "zh-CN": { "name": "计数器", "description": "统计今天的按键次数。" }
+    }
+  }
+}

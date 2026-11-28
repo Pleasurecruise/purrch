@@ -1,0 +1,129 @@
+{
+  "id": "monthly-salary-cat",
+  "props": "flat",
+  "name": "月薪猫",
+  "sprite": {
+    "sheets": {
+      "stand": {"file": "stand.webp"},
+      "desk": {"file": "desk.webp", "fit": 50},
+      "extra": {"file": "extra.webp", "width": 288, "height": 288, "like": "stand", "rows": [
+        {"name": "sleep", "frames": 2, "ms": 900},
+        {"name": "dream", "frames": 2, "ms": 500},
+        {"name": "yawn", "frames": 3, "ms": 400},
+        {"name": "stretch", "frames": 3, "ms": 450},
+        {"name": "drink", "frames": 2, "ms": 500},
+        {"name": "groom", "frames": 3, "ms": 350},
+        {"name": "slow-blink", "frames": 3, "ms": 450},
+        {"name": "ear-flick", "frames": 2, "ms": 250},
+        {"name": "morning", "frames": 3, "ms": 450},
+        {"name": "lunch", "frames": 2, "ms": 450},
+        {"name": "bedtime", "frames": 2, "ms": 700},
+        {"name": "chime", "frames": 2, "ms": 400},
+        {"name": "play", "frames": 3, "ms": 300},
+        {"name": "daydream", "frames": 2, "ms": 800},
+        {"name": "pounce", "frames": 3, "ms": 180},
+        {"name": "stalk", "frames": 3, "ms": 300},
+        {"name": "confirm", "frames": 2, "ms": 350},
+        {"name": "perk", "frames": 2, "ms": 400},
+        {"name": "knead", "frames": 4, "ms": 300},
+        {"name": "held", "frames": 2, "ms": 400},
+        {"name": "lao-wu", "frames": 2, "ms": 600},
+        {"name": "spinosaurus", "frames": 3, "ms": 250},
+        {"name": "chase", "frames": 4, "ms": 120},
+        {"name": "nuzzle", "frames": 2, "ms": 500},
+        {"name": "fall", "frames": 2, "ms": 200},
+        {"name": "paw", "frames": 3, "ms": 300},
+        {"name": "dizzy", "frames": 3, "ms": 220},
+        {"name": "tumble", "frames": 3, "ms": 150},
+        {"name": "wobble", "frames": 3, "ms": 200},
+        {"name": "dropped", "frames": 2, "ms": 250},
+        {"name": "done", "frames": 3, "ms": 250},
+        {"name": "slump", "frames": 2, "ms": 700},
+        {"name": "doze", "frames": 2, "ms": 900},
+        {"name": "juggle", "frames": 4, "ms": 150},
+        {"name": "celebrate", "frames": 3, "ms": 220},
+        {"name": "reminder", "frames": 2, "ms": 300},
+        {"name": "focus-over", "frames": 2, "ms": 600},
+        {"name": "break-over", "frames": 2, "ms": 400}
+      ]}
+    },
+    "acts": {
+      "life": {
+        "idle": {"sheet": "desk", "row": "idle", "frames": [2, 3]},
+        "sleep": {"sheet": "extra", "row": "sleep"},
+        "dream": {"sheet": "extra", "row": "dream"},
+        "yawn": {"sheet": "extra", "row": "yawn"},
+        "greet": {"sheet": "stand", "row": "waving", "frames": [1, 2, 1]},
+        "stretch": {"sheet": "extra", "row": "stretch"},
+        "drink": {"sheet": "extra", "row": "drink"},
+        "groom": {"sheet": "extra", "row": "groom"},
+        "content": {"sheet": "stand", "row": "review", "frame": 3},
+        "slow-blink": {"sheet": "extra", "row": "slow-blink"},
+        "head-tilt": {"sheet": "stand", "row": "look-left", "frames": [4, 5, 6, 7]},
+        "ear-flick": {"sheet": "extra", "row": "ear-flick"},
+        "morning": {"sheet": "extra", "row": "morning"},
+        "lunch": {"sheet": "extra", "row": "lunch"},
+        "bedtime": {"sheet": "extra", "row": "bedtime"},
+        "chime": {"sheet": "extra", "row": "chime"},
+        "play": {"sheet": "extra", "row": "play"},
+        "daydream": {"sheet": "extra", "row": "daydream"}
+      },
+      "input": {
+        "typing": {"sheet": "desk", "row": "idle", "frames": [0, 1]},
+        "typing-hot": {"sheet": "desk", "row": "running"},
+        "scroll": {"sheet": "desk", "row": "waiting"},
+        "pounce": {"sheet": "extra", "row": "pounce"},
+        "stalk": {"sheet": "extra", "row": "stalk"},
+        "startle": {"sheet": "stand", "row": "waiting", "frames": [2, 3]},
+        "confirm": {"sheet": "extra", "row": "confirm"},
+        "fluster": {"sheet": "stand", "row": "failed"},
+        "bounce": {"sheet": "stand", "row": "jumping", "frames": [2, 3]},
+        "look-around": {"sheet": "stand", "row": "look-right"},
+        "perk": {"sheet": "extra", "row": "perk"}
+      },
+      "touch": {
+        "purr": {"sheet": "desk", "row": "waving", "frames": [0, 1]},
+        "knead": {"sheet": "extra", "row": "knead"},
+        "held": {"sheet": "extra", "row": "held"},
+        "lao-wu": {"sheet": "extra", "row": "lao-wu"},
+        "spinosaurus": {"sheet": "extra", "row": "spinosaurus"},
+        "huff": {"sheet": "desk", "row": "failed"},
+        "chase": {"sheet": "extra", "row": "chase"},
+        "nuzzle": {"sheet": "extra", "row": "nuzzle"}
+      },
+      "move": {
+        "walk-left": {"sheet": "stand", "row": "running-left"},
+        "walk-right": {"sheet": "stand", "row": "running-right"},
+        "jump": {"sheet": "stand", "row": "jumping", "frame": 2},
+        "rise": {"sheet": "desk", "row": "running-right"},
+        "fall": {"sheet": "extra", "row": "fall"},
+        "shake-off": {"sheet": "stand", "row": "failed", "frames": [0, 2, 4, 6]},
+        "peek": {"sheet": "stand", "row": "look-right", "frames": [4, 5, 6, 7]},
+        "paw": {"sheet": "extra", "row": "paw"},
+        "dizzy": {"sheet": "extra", "row": "dizzy"},
+        "tumble": {"sheet": "extra", "row": "tumble"},
+        "wobble": {"sheet": "extra", "row": "wobble"},
+        "dropped": {"sheet": "extra", "row": "dropped"}
+      },
+      "agent": {
+        "thinking": {"sheet": "desk", "row": "review"},
+        "done": {"sheet": "extra", "row": "done"},
+        "needs-you": {"sheet": "stand", "row": "waving"},
+        "slump": {"sheet": "extra", "row": "slump"},
+        "doze": {"sheet": "extra", "row": "doze"},
+        "juggle": {"sheet": "extra", "row": "juggle"},
+        "celebrate": {"sheet": "extra", "row": "celebrate"}
+      },
+      "routine": {
+        "reminder": {"sheet": "extra", "row": "reminder"},
+        "focus-over": {"sheet": "extra", "row": "focus-over"},
+        "break-over": {"sheet": "extra", "row": "break-over"}
+      }
+    },
+    "fidgets": [
+      {"sheet": "stand", "row": "look-right"},
+      {"sheet": "stand", "row": "look-left"},
+      {"sheet": "desk", "row": "waving", "frames": [2, 3]}
+    ]
+  }
+}

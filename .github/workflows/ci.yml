@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+      - name: Linux libraries for native UI and X11
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libgtk-3-0 xvfb x11-utils
+      - name: Format, lint, tidy, govulncheck, tests and the race detector
+        run: mise run check
+      - name: Fuzz the frame reader
+        run: mise run fuzz
+      - name: End-to-end tests
+        if: runner.os != 'Linux'
+        run: mise run e2e
+      - name: End-to-end tests under Xvfb
+        if: runner.os == 'Linux'
+        run: xvfb-run -a mise run e2e

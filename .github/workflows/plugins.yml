@@ -1,0 +1,38 @@
+name: Plugins
+
+# Run by hand with a version: builds every plugin in plugins/ for every
+# platform, signs the catalog with the PLUGIN_SIGNING_KEY secret, and publishes
+# them as plugins-v<version> and as the plugins-latest release the app reads.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Plugin release version, e.g. 1.2.3
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+      - name: Build, package and sign
+        env:
+          PLUGIN_SIGNING_KEY: ${{ secrets.PLUGIN_SIGNING_KEY }}
+          PLUGIN_SIGNING_KEY_PASSWORD: ${{ secrets.PLUGIN_SIGNING_KEY_PASSWORD }}
+        run: |
+          printf '%s' "$PLUGIN_SIGNING_KEY" > "$RUNNER_TEMP/plugin.key"
+          go run ./tools/plugincatalog build -key "$RUNNER_TEMP/plugin.key" -out dist/plugins plugins/*/
+          rm "$RUNNER_TEMP/plugin.key"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          tag="plugins-v$VERSION"
+          gh release create "$tag" dist/plugins/* --target "$GITHUB_SHA" --title "$tag" --notes "Plugin release $tag" --latest=false
+          gh release delete plugins-latest --yes --cleanup-tag || true
+          gh release create plugins-latest dist/plugins/* --target "$GITHUB_SHA" --title "Plugins (latest)" --notes "Points at $tag" --latest=false
