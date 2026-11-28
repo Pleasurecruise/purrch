@@ -20,3 +20,6 @@ const PetPanel = false
 // FixInput has nothing to open: Windows and X11 need no permission, and the
 // input group is joined from a terminal, as settings says.
 func FixInput(context.Context) error { return nil }
+
+// InputGranted reports whether input can be read.
+func InputGranted() bool { return false }

@@ -644,21 +644,21 @@ func (msgs Messages) InputMonitoringMissing() string {
 	return Catalog.Format(msgs.locale, "inputMonitoringMissing", nil)
 }
 
-// InputMonitoringStep1 says "Turn on Purrch under Input Monitoring. If it's already on, remove it with − and add it again."
+// InputMonitoringStep1 says "Drag Purrch into the Input Monitoring list, or turn it on there. If it's already on, remove it with − and add it ag…"
 // in the language the app shows.
 func InputMonitoringStep1() string { return In(i18n.Locale()).InputMonitoringStep1() }
 
-// InputMonitoringStep1 says "Turn on Purrch under Input Monitoring. If it's already on, remove it with − and add it again."
+// InputMonitoringStep1 says "Drag Purrch into the Input Monitoring list, or turn it on there. If it's already on, remove it with − and add it ag…"
 // in the language of msgs.
 func (msgs Messages) InputMonitoringStep1() string {
 	return Catalog.Format(msgs.locale, "inputMonitoringStep1", nil)
 }
 
-// InputMonitoringStep2 says "Purrch restarts by itself."
+// InputMonitoringStep2 says "Purrch picks it up by itself."
 // in the language the app shows.
 func InputMonitoringStep2() string { return In(i18n.Locale()).InputMonitoringStep2() }
 
-// InputMonitoringStep2 says "Purrch restarts by itself."
+// InputMonitoringStep2 says "Purrch picks it up by itself."
 // in the language of msgs.
 func (msgs Messages) InputMonitoringStep2() string {
 	return Catalog.Format(msgs.locale, "inputMonitoringStep2", nil)

@@ -20,13 +20,19 @@ func inputGroupNeeded() bool { return false }
 // and full-screen Space.
 const PetPanel = true
 
-// FixInput walks the user to Input Monitoring and waits for it.
+// FixInput opens Input Monitoring with the app to drag into the list.
 func FixInput(ctx context.Context) error {
-	if _, err := permissionflow.Request(ctx, permissionflow.InputMonitoring); err != nil {
+	if _, err := permissionflow.Guide(ctx, permissionflow.InputMonitoring, permissionflow.GuideOptions{}); err != nil {
+		_, err = permissionflow.Request(ctx, permissionflow.InputMonitoring)
 		return err
 	}
-	_, err := permissionflow.Guide(ctx, permissionflow.InputMonitoring, permissionflow.GuideOptions{})
-	return err
+	return nil
+}
+
+// InputGranted reports whether Input Monitoring is on.
+func InputGranted() bool {
+	st, err := permissionflow.Check(permissionflow.InputMonitoring)
+	return err == nil && st == permissionflow.Granted
 }
 
 type nsRect struct{ X, Y, W, H float64 }

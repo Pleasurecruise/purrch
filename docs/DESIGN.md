@@ -218,6 +218,7 @@ One page, no tabs, no advanced section:
 - AI agents: one switch per agent (installs or removes its hook), and "Remove All Hooks"
 - Permissions: shown first, only when one is missing. The problem, numbered steps, and
   one button: Open System Settings on macOS, Copy Command (the `input` group) on Linux.
+  Gone as soon as the permission is granted.
 
 Not in settings:
 
