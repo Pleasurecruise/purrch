@@ -1,7 +1,7 @@
 package shell
 
 import (
-	"context"
+	"log"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -82,8 +82,8 @@ func (c controller) CopyCommand(cmd string) {
 
 func (c controller) FixPermission() {
 	go func() {
-		if err := platform.FixInput(context.Background()); err == nil {
-			mygo.App.Relaunch()
+		if err := platform.FixInput(c.a.ctx); err != nil {
+			log.Printf("input permission: %v", err)
 		}
 	}()
 }
