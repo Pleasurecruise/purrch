@@ -16,7 +16,7 @@ jobs:
   draft-release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Check the version
         run: test "$GITHUB_REF_NAME" = "v$(jq -r .version app/mygo.json)"
       - name: Create the draft release
@@ -43,8 +43,8 @@ jobs:
       run:
         working-directory: app
     steps:
-      - uses: actions/checkout@v5
-      - uses: jdx/mise-action@v3
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
       - name: Import the certificate and the notary credentials
         if: runner.os == 'macOS'
         env:
