@@ -44,6 +44,14 @@ var actProps = map[act.Act]propUse{
 
 var ownArt = map[act.Act]bool{act.Drink: true}
 
+// propGrips is where a paw holds each prop, as a share of its width and height.
+var propGrips = map[string]vec{
+	"flag": {0.12, 0.78},
+	"bell": {0.5, 0.12},
+}
+
+var defaultGrip = vec{0.5, 0.55}
+
 // SetProps gives the view the prop set of the current style.
 func (p *Pet) SetProps(props map[string]style.Prop) { p.props = props }
 
@@ -64,7 +72,7 @@ func (m *motionState) stepProp(a act.Act, own bool, dt time.Duration) bool {
 		m.propAlpha = easeScalar(m.propAlpha, 0, propEase, dt)
 	}
 	if m.propAlpha < 0.02 && (!ok || m.prop != use.name) {
-		m.prop, m.propAlpha = "", 0
+		m.prop, m.propAlpha, m.propHeld = "", 0, nil
 		return false
 	}
 	return m.propAlpha > 0 && m.propAlpha < 0.98
@@ -93,6 +101,13 @@ func propBox(use propUse, pr style.Prop, pose *style.Pose) style.Box {
 		size = min(size, head.W*0.95)
 	}
 	w, h := fit(pr, size)
+	if use.place == inPaw && pose.Paw != nil {
+		g, ok := propGrips[use.name]
+		if !ok {
+			g = defaultGrip
+		}
+		return style.Box{X: pose.Paw.X - w*g.x, Y: pose.Paw.Y - h*g.y, W: w, H: h}
+	}
 	switch use.place {
 	case onHead:
 		return style.Box{X: head.X + head.W/2 - w/2, Y: head.Y - h*0.55, W: w, H: h}
@@ -123,6 +138,12 @@ func (p *Pet) drawProp(pt *ui.Painter, pose *style.Pose, f frame, pl placement, 
 		}
 	}
 	b := propBox(use, pr, pose)
+	switch {
+	case use.place == inPaw && pose.Paw != nil:
+		p.m.propHeld = &b
+	case p.m.propHeld != nil:
+		b = *p.m.propHeld
+	}
 	withWhole(pt, pose, f, pl, stand, func() {
 		x, y := pl.at(b.X, b.Y)
 		r := ui.Rect{X: x, Y: y, W: float32(b.W * pl.k), H: float32(b.H * pl.k)}

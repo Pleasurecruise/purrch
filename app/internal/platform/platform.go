@@ -9,7 +9,6 @@ import (
 	"github.com/egoist/mygo"
 
 	"github.com/Pleasurecruise/purrch/app/internal/inputhook"
-	"github.com/Pleasurecruise/purrch/app/locales"
 )
 
 // Prepare runs before App.Run.
@@ -30,13 +29,23 @@ func Wayland() bool { return os.Getenv("WAYLAND_DISPLAY") != "" }
 // CursorKnown reports whether the cursor can be read anywhere.
 func CursorKnown() bool { return !Wayland() }
 
-// InputProblem turns an inputhook error into what settings says, or "".
-func InputProblem(err error) string {
-	if !errors.Is(err, inputhook.ErrPermission) {
-		return ""
+// InputFix is what lets Purrch read input.
+type InputFix int
+
+// The fixes.
+const (
+	NoFix InputFix = iota
+	InputMonitoring
+	InputGroup
+)
+
+// InputProblem tells which fix an inputhook error needs.
+func InputProblem(err error) InputFix {
+	switch {
+	case !errors.Is(err, inputhook.ErrPermission):
+		return NoFix
+	case inputGroupNeeded():
+		return InputGroup
 	}
-	if inputGroupNeeded() {
-		return locales.InputGroupMissing()
-	}
-	return locales.InputMonitoringMissing()
+	return InputMonitoring
 }

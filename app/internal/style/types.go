@@ -38,6 +38,9 @@ type Piece struct {
 // Box is a rectangle in pose units.
 type Box struct{ X, Y, W, H float64 }
 
+// Point is a point in pose units.
+type Point struct{ X, Y float64 }
+
 // PoseID names one of the ten pose files of a layered style.
 type PoseID string
 
@@ -51,6 +54,8 @@ type Pose struct {
 	padded  Box
 	scale   float64
 	head    *Box
+	// Paw is where a held prop goes in a sprite frame, from its clip's "paw".
+	Paw *Point
 }
 
 type builder struct {
@@ -108,13 +113,15 @@ type RowMeta struct {
 	MS     int    `json:"ms"`
 }
 
-// ClipMeta maps an act to a row of a sheet: all of it, one frame, or a list.
+// ClipMeta maps an act to a row of a sheet: all of it, one frame, or a list. Paw is the
+// paw that holds the act's prop, in cell pixels: one point, or one per frame.
 type ClipMeta struct {
-	Sheet  string `json:"sheet,omitempty"`
-	Row    string `json:"row"`
-	Frame  *int   `json:"frame,omitempty"`
-	Frames []int  `json:"frames,omitempty"`
-	Prop   string `json:"prop,omitempty"`
+	Sheet  string       `json:"sheet,omitempty"`
+	Row    string       `json:"row"`
+	Frame  *int         `json:"frame,omitempty"`
+	Frames []int        `json:"frames,omitempty"`
+	Prop   string       `json:"prop,omitempty"`
+	Paw    [][2]float64 `json:"paw,omitempty"`
 }
 
 // Clip is a built clip.

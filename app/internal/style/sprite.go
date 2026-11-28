@@ -126,9 +126,18 @@ func (s *Style) checkClip(name string, c ClipMeta) error {
 	if !ok {
 		return broken("style.json", "%s: unknown row %q", name, c.Row)
 	}
-	for _, f := range c.frames(row) {
+	frames := c.frames(row)
+	for _, f := range frames {
 		if f < 0 || f >= row.frames {
 			return broken("style.json", "%s: row %s has no frame %d", name, c.Row, f)
+		}
+	}
+	if n := len(c.Paw); n > 1 && n != len(frames) {
+		return broken("style.json", "%s: paw needs one point or %d", name, len(frames))
+	}
+	for _, pt := range c.Paw {
+		if pt[0] < 0 || pt[1] < 0 || pt[0] > float64(sh.w) || pt[1] > float64(sh.h) {
+			return broken("style.json", "%s: paw %v is outside the cell", name, pt)
 		}
 	}
 	if c.Prop != "" && c.Prop != PropBalloon && c.Prop != PropOwn {
@@ -303,7 +312,7 @@ func (s *Style) buildSprite() (*Set, error) {
 		}
 		i, row, _ := rowOf(sh.rows, c.Row)
 		clip := &Clip{Step: row.step, Prop: c.Prop}
-		for _, col := range c.frames(row) {
+		for j, col := range c.frames(row) {
 			k := key{sh, i, col}
 			p := frames[k]
 			if p == nil {
@@ -311,6 +320,10 @@ func (s *Style) buildSprite() (*Set, error) {
 					return nil, fmt.Errorf("row %s frame %d: %w", c.Row, col, err)
 				}
 				frames[k] = p
+			}
+			if len(c.Paw) > 0 {
+				pt := c.Paw[min(j, len(c.Paw)-1)]
+				p.Paw = &Point{X: sh.m.x0 + pt[0]*sh.m.unit, Y: sh.m.y0 + pt[1]*sh.m.unit}
 			}
 			clip.Frames = append(clip.Frames, p)
 		}

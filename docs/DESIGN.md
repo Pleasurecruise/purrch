@@ -126,6 +126,9 @@ Colours belong to the style; the user can't change them.
   (`width`, `height`) so wide poses and marks above the head fit; they line up on the
   other sheet's centre and ground.
 - A clip with `"prop": "own"` draws its own prop, dots, zzz or hearts; the view adds none.
+- A clip whose act holds a prop in a paw gives that paw with `"paw"`: cell pixels, one
+  point for every frame or one per frame. The prop's grip (the flag's pole, the bell's
+  handle, the middle of the rest) goes on it. Without `"paw"` the prop sits by the body.
 - A sprite's head is the top of the biggest shape in the frame. Dots go left of it, zzz
   and hearts above it, the speech bubble above the whole frame.
 - The whole-body motion (fall, jump, squash, peek) stays, and each act adds a small move
@@ -139,7 +142,8 @@ Colours belong to the style; the user can't change them.
 
 - `assets/props/pixel` and `assets/props/flat` hold the props; a style picks a set with
   `"props"`. The view's `actProps` table says which act holds which prop and where.
-- Props move with the body and fade in and out.
+- Props move with the body and fade in and out. A prop leaving a paw fades where it was
+  held.
 - The thought cloud floats up and right of the head, tail towards it.
 
 ### All Styles
@@ -212,8 +216,8 @@ One page, no tabs, no advanced section:
 - Open at login
 - Sound: on/off and volume
 - AI agents: one switch per agent (installs or removes its hook), and "Remove All Hooks"
-- Permissions: status and a button to fix it (macOS Input Monitoring, Linux `input`
-  group), shown only when something is missing
+- Permissions: shown first, only when one is missing. The problem, numbered steps, and
+  one button: Open System Settings on macOS, Copy Command (the `input` group) on Linux.
 
 Not in settings:
 
@@ -224,9 +228,9 @@ Not in settings:
 Look:
 
 - A fixed-size window, 420 px wide, as tall as the page: it never scrolls.
-- From the top: the chosen cat large on a card, a row of small style tiles, then grouped
-  cards (General, Permissions) of label-left, control-right rows with thin
-  dividers, then the user styles folder in small muted text.
+- From the top: the permission card when one is missing, the chosen cat large on a card,
+  a row of small style tiles, then grouped cards (General, AI Agents) of label-left,
+  control-right rows with thin dividers, then the user styles folder in small muted text.
 - MyGo native controls. Follows light/dark mode and the accent colour from `c.Theme()`.
 - Colours, radii and spacing come from the MyGo theme. Any colour of our own is defined
   once by name. Raw colour values only appear there and in the cat art.

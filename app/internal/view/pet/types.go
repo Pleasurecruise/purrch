@@ -69,6 +69,7 @@ type motionState struct {
 	balloonGone float64
 	prop        string
 	propAlpha   float64
+	propHeld    *style.Box
 }
 
 type propPlace uint8

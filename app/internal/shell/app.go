@@ -11,6 +11,7 @@ import (
 
 	"github.com/Pleasurecruise/purrch/app/internal/behavior"
 	"github.com/Pleasurecruise/purrch/app/internal/brain"
+	"github.com/Pleasurecruise/purrch/app/internal/platform"
 	"github.com/Pleasurecruise/purrch/app/internal/plugin"
 	"github.com/Pleasurecruise/purrch/app/internal/routine"
 	"github.com/Pleasurecruise/purrch/app/internal/sound"
@@ -44,10 +45,10 @@ type app struct {
 	styles   []*style.Style
 	rejected []string
 
-	inputProblem string
-	hookProblem  string
-	hookPort     int
-	agentStop    context.CancelFunc
+	inputFix    platform.InputFix
+	hookProblem string
+	hookPort    int
+	agentStop   context.CancelFunc
 
 	host          *plugin.Host
 	pluginOutputs map[string]protocol.PluginOutput

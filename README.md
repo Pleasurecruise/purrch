@@ -1,7 +1,24 @@
 # Purrch
 
-A desktop pet for macOS, Windows and Linux: a cat that taps along when you type, sleeps
-when you leave it alone, and reacts to your AI coding agent. 中文文档见 [docs/zh/](docs/zh/PLAN.md)。
+A desktop pet for macOS, Windows and Linux, made with [MyGo!!!!!!](https://github.com/egoist/mygo).
+It types along with you, purrs when you pet it, and keeps an eye on your AI coding agent.
+中文文档见 [docs/zh/](docs/zh/PLAN.md)。
+
+<p align="center"><img src="docs/media/purrch-demo.gif" width="240" alt="Purrch reacting to typing, petting and an AI agent"></p>
+
+[Watch the full demo](docs/media/purrch-promo.mp4) ·
+[Download](https://github.com/Pleasurecruise/purrch/releases/latest)
+
+- **Keys**: taps along as you type and gets fired up when you type fast. Enter, Space,
+  Delete and Tab each get their own reaction.
+- **Cursor**: pet its head and it purrs and kneads. It nuzzles a resting cursor, tilts
+  its head at one nearby, chases one circling it, and pounces on a shaking one.
+- **Hands on**: drag it by the scruff, shake it dizzy, throw it, or drop it over a screen
+  edge to peek. Double-click or hold it for its extra forms.
+- **AI agents**: thinking dots while Claude Code or Codex works, a bubble when it needs
+  you, a jump when it's done.
+- **Looks**: a layered pixel cat, 月薪猫, Clawd and Capoo, each with its own take on
+  every act.
 
 ## Run
 
@@ -31,11 +48,7 @@ what you say to an AI agent.
 
 ## Use
 
-- Type, scroll, pet its head, shake the cursor, drag it by the scruff, drop it over a
-  screen edge.
-- Double-click it or hold the button on it for its extra forms.
-- Right-click it for everything else; settings holds the look, sound and agents.
-- Four looks: a layered pixel cat, 月薪猫, Clawd and Capoo.
+- Right-click the cat for everything else; settings holds the look, sound and agents.
 - AI agents: turn on Claude Code or Codex in settings or the right-click menu. Purrch adds
   a `curl` hook to the agent's config and removes it when you turn it off.
 

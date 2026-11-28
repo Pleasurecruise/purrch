@@ -11,6 +11,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
+	"github.com/Pleasurecruise/purrch/app/locales"
 	"github.com/Pleasurecruise/purrch/sdk/protocol"
 )
 
@@ -20,7 +21,9 @@ type fake struct {
 	volume  float64
 	agents  map[string]bool
 	removed bool
-	missing string
+	missing Permission
+	fixed   bool
+	copied  string
 	plugins []PluginRow
 	sent    []protocol.HostMessage
 
@@ -49,8 +52,9 @@ func (f *fake) AgentOn(a string) bool                         { return f.agents[
 func (f *fake) SetAgent(a string, on bool)                    { f.agents[a] = on }
 func (f *fake) RemoveAllHooks()                               { f.removed = true }
 func (f *fake) HookProblem() string                           { return "" }
-func (f *fake) PermissionMissing() string                     { return f.missing }
-func (f *fake) FixPermission()                                {}
+func (f *fake) Permission() Permission                        { return f.missing }
+func (f *fake) FixPermission()                                { f.fixed = true }
+func (f *fake) CopyCommand(cmd string)                        { f.copied = cmd }
 func (f *fake) Plugins() []PluginRow                          { return f.plugins }
 func (f *fake) SetPluginEnabled(string, bool)                 {}
 func (f *fake) PluginInput(id string, m protocol.HostMessage) { f.sent = append(f.sent, m) }
@@ -85,10 +89,81 @@ func TestSettingsList(t *testing.T) {
 	if tt.HasText("Permissions") {
 		t.Error("permissions shown while nothing is missing")
 	}
-	f.missing = "Purrch needs Input Monitoring"
+	f.missing = macPermission
 	tt.Frame()
 	if !tt.HasText("Permissions") {
 		t.Error("missing permission not shown")
+	}
+}
+
+var (
+	macPermission = Permission{
+		Problem: locales.InputMonitoringMissing(),
+		Steps:   []string{locales.InputMonitoringStep1(), locales.InputMonitoringStep2()},
+	}
+	linuxPermission = Permission{
+		Problem: locales.InputGroupMissing(),
+		Steps:   []string{locales.InputGroupStep1(), locales.InputGroupStep2()},
+		Command: "sudo usermod -aG input $USER",
+	}
+)
+
+func TestPermissionGuide(t *testing.T) {
+	f := newFake()
+	f.missing = macPermission
+	tt := ui.NewTester((&View{C: f}).Build, Width, (&View{C: f}).Height())
+	tt.Frame()
+	for _, want := range append([]string{"1.", "2.", "Open System Settings"}, macPermission.Steps...) {
+		if !tt.HasText(want) {
+			t.Errorf("macOS guide lacks %q", want)
+		}
+	}
+	if tt.HasText("Copy Command") {
+		t.Error("macOS guide offers a command")
+	}
+	if err := tt.Click("Open System Settings"); err != nil {
+		t.Fatal(err)
+	}
+	if !f.fixed {
+		t.Error("Open System Settings did nothing")
+	}
+
+	f = newFake()
+	f.missing = linuxPermission
+	v := &View{C: f}
+	tt = ui.NewTester(v.Build, Width, v.Height())
+	tt.Frame()
+	if !tt.HasText(linuxPermission.Command) {
+		t.Error("the command isn't shown on its own")
+	}
+	if tt.HasText("Open System Settings") {
+		t.Error("Linux guide offers System Settings, which it can't open")
+	}
+	if err := tt.Click("Copy Command"); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	if f.copied != linuxPermission.Command || !tt.HasText("Copied") {
+		t.Errorf("copied %q", f.copied)
+	}
+}
+
+func TestPermissionFirst(t *testing.T) {
+	f := newFake()
+	f.missing = macPermission
+	tt := ui.NewTester((&View{C: f}).Build, Width, (&View{C: f}).Height())
+	tt.Frame()
+	var perm, style float32 = -1, -1
+	for _, a := range tt.AccessAll() {
+		switch a.Name {
+		case "Open System Settings":
+			perm = a.Bounds.Y
+		case "Monthly Salary Cat":
+			style = a.Bounds.Y
+		}
+	}
+	if perm < 0 || style < 0 || perm > style {
+		t.Errorf("permission at %v, styles at %v; a missing permission should come first", perm, style)
 	}
 }
 
@@ -168,7 +243,7 @@ func TestStyleThumbs(t *testing.T) {
 }
 
 func TestSettingsSize(t *testing.T) {
-	for _, missing := range []string{"", "Purrch needs Input Monitoring"} {
+	for _, missing := range []Permission{{}, macPermission, linuxPermission} {
 		f := newFake()
 		f.missing = missing
 		v := &View{C: f}
@@ -179,7 +254,7 @@ func TestSettingsSize(t *testing.T) {
 			bottom = max(bottom, int(a.Bounds.Y+a.Bounds.H))
 		}
 		if bottom > v.Height()-20 || bottom < v.Height()-56 {
-			t.Errorf("permission %q: content ends at %d px in a %d px window", missing, bottom, v.Height())
+			t.Errorf("permission %q: content ends at %d px in a %d px window", missing.Problem, bottom, v.Height())
 		}
 	}
 }

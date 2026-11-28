@@ -3,6 +3,8 @@
 package settings
 
 import (
+	"fmt"
+
 	"github.com/egoist/mygo/ui"
 
 	"github.com/Pleasurecruise/purrch/app/locales"
@@ -30,6 +32,13 @@ type AvailableRow struct {
 	Installed, Update              bool
 }
 
+// Permission is a missing permission.
+type Permission struct {
+	Problem string
+	Steps   []string
+	Command string
+}
+
 // Controller is what the settings window changes. The app implements it;
 // every method runs on the main thread.
 type Controller interface {
@@ -49,8 +58,9 @@ type Controller interface {
 	RemoveAllHooks()
 	HookProblem() string
 
-	PermissionMissing() string
+	Permission() Permission
 	FixPermission()
+	CopyCommand(cmd string)
 
 	Plugins() []PluginRow
 	SetPluginEnabled(id string, on bool)
@@ -64,16 +74,17 @@ type Controller interface {
 
 // View is the settings window's content.
 type View struct {
-	C Controller
+	C      Controller
+	copied bool
 }
 
 // Build draws the page.
 func (v *View) Build(c *ui.Context) {
 	ui.Column(c).Fill().Padding(20).Gap(20).Children(func() {
+		v.permissionSection(c)
 		v.styleSection(c)
 		v.generalSection(c)
 		v.agentsSection(c)
-		v.permissionSection(c)
 		ui.Text(c, locales.StylesFolder(v.C.StylesDir())).FontSize(11).
 			TextColor(c.Theme().TextMuted).Selectable()
 	})
@@ -84,13 +95,16 @@ const Width = 420
 
 // Height is the window's content height.
 func (v *View) Height() int {
-	if v.C.PermissionMissing() != "" {
-		return heightWithPermission
+	switch p := v.C.Permission(); {
+	case p.Command != "":
+		return height + permissionCommandHeight
+	case p.Problem != "":
+		return height + permissionHeight
 	}
 	return height
 }
 
-const height, heightWithPermission = 640, 760
+const height, permissionHeight, permissionCommandHeight = 640, 198, 224
 
 func card(c *ui.Context, title string, action func(), rows ...func()) {
 	ui.Column(c.Key("card-" + title)).Gap(6).Children(func() {
@@ -186,13 +200,34 @@ func (v *View) generalSection(c *ui.Context) {
 }
 
 func (v *View) permissionSection(c *ui.Context) {
-	msg := v.C.PermissionMissing()
-	if msg == "" {
+	p := v.C.Permission()
+	if p.Problem == "" {
 		return
 	}
 	card(c, locales.Permissions(), nil, func() {
 		ui.Column(c.Key("permission")).Padding(12, 14).Gap(10).Children(func() {
-			ui.Text(c, msg).Selectable()
+			ui.Text(c, p.Problem).Bold().Selectable()
+			for i, step := range p.Steps {
+				ui.Row(c.Key(fmt.Sprint("step-", i))).Gap(8).Children(func() {
+					ui.Text(c, fmt.Sprint(i+1, ".")).TextColor(c.Theme().TextMuted)
+					ui.Text(c, step).Grow(1).Selectable()
+				})
+				if i == 0 && p.Command != "" {
+					ui.Text(c.Key("command"), p.Command).Font("monospace").Selectable().
+						Padding(8, 10).Radius(6).Background(c.Theme().Background)
+				}
+			}
+			if p.Command != "" {
+				label := locales.CopyCommand()
+				if v.copied {
+					label = locales.CommandCopied()
+				}
+				if ui.PrimaryButton(c.Key("copy"), label).Clicked() {
+					v.C.CopyCommand(p.Command)
+					v.copied = true
+				}
+				return
+			}
 			if ui.PrimaryButton(c, locales.Grant()).Clicked() {
 				v.C.FixPermission()
 			}

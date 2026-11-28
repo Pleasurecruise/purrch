@@ -1,6 +1,7 @@
 package shell
 
 import (
+	"errors"
 	"fmt"
 	"os"
 
@@ -12,28 +13,26 @@ import (
 
 // RemoveHooks removes every agent hook and returns the exit code.
 func RemoveHooks() int {
-	home, err := os.UserHomeDir()
-	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		return 1
-	}
-	var recorded []store.HookRecord
+	var (
+		s        *store.Store
+		set      store.Settings
+		state    store.State
+		setErr   = errors.New("no store")
+		stateErr = setErr
+	)
 	if dir, err := mygo.App.Path(mygo.PathUserData); err == nil {
-		if s, err := store.Open(dir); err == nil {
-			if state, err := s.LoadState(); err == nil {
-				recorded = state.Hooks
-				state.Hooks = nil
-				defer func() { _ = s.SaveState(state) }()
-			}
-			if set, err := s.LoadSettings(); err == nil {
-				for id := range set.Agents {
-					set.Agents[id] = false
-				}
-				_ = s.SaveSettings(set)
-			}
+		if s, err = store.Open(dir); err == nil {
+			set, setErr = s.LoadSettings()
+			state, stateErr = s.LoadState()
 		}
 	}
-	errs := agent.RemoveAll(home, recorded)
+	errs := removeAllHooks(&set, &state)
+	if setErr == nil {
+		_ = s.SaveSettings(set)
+	}
+	if stateErr == nil {
+		_ = s.SaveState(state)
+	}
 	for _, err := range errs {
 		fmt.Fprintln(os.Stderr, err)
 	}
@@ -42,4 +41,19 @@ func RemoveHooks() int {
 	}
 	fmt.Fprintln(os.Stdout, "Purrch hooks removed.")
 	return 0
+}
+
+func removeAllHooks(set *store.Settings, state *store.State) []error {
+	for id := range set.Agents {
+		set.Agents[id] = false
+	}
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return []error{err}
+	}
+	errs := agent.RemoveAll(home, state.Hooks)
+	if len(errs) == 0 {
+		state.Hooks = nil
+	}
+	return errs
 }

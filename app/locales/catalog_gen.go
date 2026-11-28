@@ -634,14 +634,34 @@ func (msgs Messages) Permissions() string {
 	return Catalog.Format(msgs.locale, "permissions", nil)
 }
 
-// InputMonitoringMissing says "Purrch needs Input Monitoring to see that you type."
+// InputMonitoringMissing says "Purrch can't see your keyboard and mouse yet."
 // in the language the app shows.
 func InputMonitoringMissing() string { return In(i18n.Locale()).InputMonitoringMissing() }
 
-// InputMonitoringMissing says "Purrch needs Input Monitoring to see that you type."
+// InputMonitoringMissing says "Purrch can't see your keyboard and mouse yet."
 // in the language of msgs.
 func (msgs Messages) InputMonitoringMissing() string {
 	return Catalog.Format(msgs.locale, "inputMonitoringMissing", nil)
+}
+
+// InputMonitoringStep1 says "Turn on Purrch under Input Monitoring. If it's already on, remove it with − and add it again."
+// in the language the app shows.
+func InputMonitoringStep1() string { return In(i18n.Locale()).InputMonitoringStep1() }
+
+// InputMonitoringStep1 says "Turn on Purrch under Input Monitoring. If it's already on, remove it with − and add it again."
+// in the language of msgs.
+func (msgs Messages) InputMonitoringStep1() string {
+	return Catalog.Format(msgs.locale, "inputMonitoringStep1", nil)
+}
+
+// InputMonitoringStep2 says "Purrch restarts by itself."
+// in the language the app shows.
+func InputMonitoringStep2() string { return In(i18n.Locale()).InputMonitoringStep2() }
+
+// InputMonitoringStep2 says "Purrch restarts by itself."
+// in the language of msgs.
+func (msgs Messages) InputMonitoringStep2() string {
+	return Catalog.Format(msgs.locale, "inputMonitoringStep2", nil)
 }
 
 // Grant says "Open System Settings"
@@ -654,14 +674,54 @@ func (msgs Messages) Grant() string {
 	return Catalog.Format(msgs.locale, "grant", nil)
 }
 
-// InputGroupMissing says "Purrch needs to read /dev/input. Run: sudo usermod -aG input $USER, then log in again."
+// InputGroupMissing says "Purrch can't see your keyboard and mouse yet."
 // in the language the app shows.
 func InputGroupMissing() string { return In(i18n.Locale()).InputGroupMissing() }
 
-// InputGroupMissing says "Purrch needs to read /dev/input. Run: sudo usermod -aG input $USER, then log in again."
+// InputGroupMissing says "Purrch can't see your keyboard and mouse yet."
 // in the language of msgs.
 func (msgs Messages) InputGroupMissing() string {
 	return Catalog.Format(msgs.locale, "inputGroupMissing", nil)
+}
+
+// InputGroupStep1 says "Run in a terminal:"
+// in the language the app shows.
+func InputGroupStep1() string { return In(i18n.Locale()).InputGroupStep1() }
+
+// InputGroupStep1 says "Run in a terminal:"
+// in the language of msgs.
+func (msgs Messages) InputGroupStep1() string {
+	return Catalog.Format(msgs.locale, "inputGroupStep1", nil)
+}
+
+// InputGroupStep2 says "Log out and log in again, then open Purrch."
+// in the language the app shows.
+func InputGroupStep2() string { return In(i18n.Locale()).InputGroupStep2() }
+
+// InputGroupStep2 says "Log out and log in again, then open Purrch."
+// in the language of msgs.
+func (msgs Messages) InputGroupStep2() string {
+	return Catalog.Format(msgs.locale, "inputGroupStep2", nil)
+}
+
+// CopyCommand says "Copy Command"
+// in the language the app shows.
+func CopyCommand() string { return In(i18n.Locale()).CopyCommand() }
+
+// CopyCommand says "Copy Command"
+// in the language of msgs.
+func (msgs Messages) CopyCommand() string {
+	return Catalog.Format(msgs.locale, "copyCommand", nil)
+}
+
+// CommandCopied says "Copied"
+// in the language the app shows.
+func CommandCopied() string { return In(i18n.Locale()).CommandCopied() }
+
+// CommandCopied says "Copied"
+// in the language of msgs.
+func (msgs Messages) CommandCopied() string {
+	return Catalog.Format(msgs.locale, "commandCopied", nil)
 }
 
 // Plugins says "Plugins"

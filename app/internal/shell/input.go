@@ -18,11 +18,11 @@ func (a *app) startInput() {
 	go func() {
 		edges, err := input.Hook{}.Listen(a.ctx)
 		if err != nil {
-			problem := platform.InputProblem(err)
+			fix := platform.InputProblem(err)
 			log.Printf("input: %v", err)
 			mygo.RunOnMain(func() {
-				a.inputProblem = problem
-				if problem != "" {
+				a.inputFix = fix
+				if fix != platform.NoFix {
 					a.openSettings()
 				}
 			})

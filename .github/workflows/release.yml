@@ -4,6 +4,8 @@ name: Release
 # uploads it to the draft release v<version of app/mygo.json>, tagged at the commit it ran
 # on. No code signing: macOS builds are signed ad hoc, Windows builds are unsigned. Update
 # archives are signed with the MYGO_UPDATER_PRIVATE_KEY secret (from `mygo keygen`).
+# The release keeps only the installers and what auto-update reads: update-*.json and
+# the .tar.gz archives they point to.
 on:
   workflow_dispatch:
 
@@ -50,3 +52,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           MYGO_UPDATER_PRIVATE_KEY: ${{ secrets.MYGO_UPDATER_PRIVATE_KEY }}
         run: go tool mygo build -platform "${{ matrix.platform }}" -upload
+
+  prune:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Keep only the installers and the update files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(jq -r .version app/mygo.json)"
+          for asset in install.sh install.ps1 SHA256SUMS; do
+            gh release delete-asset "$tag" "$asset" --repo "$GITHUB_REPOSITORY" --yes || true
+          done

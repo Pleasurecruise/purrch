@@ -55,16 +55,16 @@
         "yawn": {"sheet": "extra", "row": "yawn"},
         "greet": {"sheet": "stand", "row": "waving", "frames": [1, 2, 1]},
         "stretch": {"sheet": "extra", "row": "stretch"},
-        "drink": {"sheet": "extra", "row": "drink"},
+        "drink": {"sheet": "extra", "row": "drink", "paw": [[150, 200]]},
         "groom": {"sheet": "extra", "row": "groom"},
         "content": {"sheet": "stand", "row": "review", "frame": 3},
         "slow-blink": {"sheet": "extra", "row": "slow-blink"},
         "head-tilt": {"sheet": "stand", "row": "look-left", "frames": [4, 5, 6, 7]},
         "ear-flick": {"sheet": "extra", "row": "ear-flick"},
         "morning": {"sheet": "extra", "row": "morning"},
-        "lunch": {"sheet": "extra", "row": "lunch"},
+        "lunch": {"sheet": "extra", "row": "lunch", "paw": [[140, 205]]},
         "bedtime": {"sheet": "extra", "row": "bedtime"},
-        "chime": {"sheet": "extra", "row": "chime"},
+        "chime": {"sheet": "extra", "row": "chime", "paw": [[102, 150], [90, 160]]},
         "play": {"sheet": "extra", "row": "play"},
         "daydream": {"sheet": "extra", "row": "daydream"}
       },
@@ -92,10 +92,10 @@
         "nuzzle": {"sheet": "extra", "row": "nuzzle"}
       },
       "move": {
-        "walk-left": {"sheet": "stand", "row": "running-left"},
+        "walk-left": {"sheet": "stand", "row": "running-left", "frames": [0, 1, 2, 3, 6, 7]},
         "walk-right": {"sheet": "stand", "row": "running-right"},
         "jump": {"sheet": "stand", "row": "jumping", "frame": 2},
-        "rise": {"sheet": "desk", "row": "running-right"},
+        "rise": {"sheet": "desk", "row": "running-right", "frames": [0, 1, 2, 3, 4, 5, 6]},
         "fall": {"sheet": "extra", "row": "fall"},
         "shake-off": {"sheet": "stand", "row": "failed", "frames": [0, 2, 4, 6]},
         "peek": {"sheet": "stand", "row": "look-right", "frames": [4, 5, 6, 7]},
@@ -108,14 +108,14 @@
       "agent": {
         "thinking": {"sheet": "desk", "row": "review"},
         "done": {"sheet": "extra", "row": "done"},
-        "needs-you": {"sheet": "stand", "row": "waving"},
+        "needs-you": {"sheet": "stand", "row": "waving", "paw": [[127, 95], [130, 95], [175, 75], [130, 95]]},
         "slump": {"sheet": "extra", "row": "slump"},
         "doze": {"sheet": "extra", "row": "doze"},
         "juggle": {"sheet": "extra", "row": "juggle"},
         "celebrate": {"sheet": "extra", "row": "celebrate"}
       },
       "routine": {
-        "reminder": {"sheet": "extra", "row": "reminder"},
+        "reminder": {"sheet": "extra", "row": "reminder", "paw": [[210, 158], [213, 140]]},
         "focus-over": {"sheet": "extra", "row": "focus-over"},
         "break-over": {"sheet": "extra", "row": "break-over"}
       }

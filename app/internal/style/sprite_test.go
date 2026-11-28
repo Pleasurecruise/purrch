@@ -134,6 +134,8 @@ func TestSpriteContract(t *testing.T) {
 		{"look rows on a V1 sheet", spriteMeta(one, allActs(idleAs(`{"row":"look-left"}`)))},
 		{"unknown sheet", spriteMeta(one, allActs(idleAs(`{"sheet":"b","row":"idle"}`)))},
 		{"unknown prop", spriteMeta(one, allActs(idleAs(`{"row":"idle","prop":"umbrella"}`)))},
+		{"paw count", spriteMeta(one, allActs(idleAs(`{"row":"waving","frames":[0,1,2],"paw":[[1,1],[2,2]]}`)))},
+		{"paw outside the cell", spriteMeta(one, allActs(idleAs(`{"row":"waving","paw":[[300,10]]}`)))},
 		{"sheet outside", spriteMeta(`{"a":{"file":"../a.webp"}}`, allActs(nil))},
 		{"missing sheet", spriteMeta(`{"a":{"file":"b.webp"}}`, allActs(nil))},
 		{"fit too large", spriteMeta(`{"a":{"file":"a.webp","fit":80}}`, allActs(nil))},

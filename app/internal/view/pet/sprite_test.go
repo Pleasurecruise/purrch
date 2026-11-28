@@ -328,6 +328,28 @@ func TestThoughtCloudBesideHead(t *testing.T) {
 	}
 }
 
+func TestPropInPaw(t *testing.T) {
+	set := spriteSet(t, "monthly-salary-cat")
+	flag := style.Prop{W: 91, H: 160}
+	for i, pose := range set.Acts[act.NeedsYou].Frames {
+		if pose.Paw == nil {
+			t.Fatalf("needs-you frame %d has no paw", i)
+		}
+		b := propBox(actProps[act.NeedsYou], flag, pose)
+		g := propGrips["flag"]
+		if x, y := b.X+b.W*g.x, b.Y+b.H*g.y; math.Abs(x-pose.Paw.X) > 1e-9 || math.Abs(y-pose.Paw.Y) > 1e-9 {
+			t.Errorf("frame %d: flag held at %.1f,%.1f, paw at %.1f,%.1f", i, x, y, pose.Paw.X, pose.Paw.Y)
+		}
+	}
+	a, b := set.Acts[act.NeedsYou].Frames[0].Paw, set.Acts[act.NeedsYou].Frames[2].Paw
+	if b.Y >= a.Y || b.X <= a.X {
+		t.Errorf("raised paw at %.1f,%.1f is not up and right of the resting paw at %.1f,%.1f", b.X, b.Y, a.X, a.Y)
+	}
+	if set.Acts[act.Fluster].Frames[0].Paw != nil {
+		t.Error("fluster has a paw but its clip sets none")
+	}
+}
+
 func TestEffectsFollowSprite(t *testing.T) {
 	p, _, _ := newPet(t)
 	if fx := p.effects(); fx != (effects{}) {
