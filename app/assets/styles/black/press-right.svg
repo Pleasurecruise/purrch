@@ -1,0 +1,92 @@
+<!-- Private use only; do not edit or publish. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50" data-ground="45.08" fill="none">
+ <style>:root{--fur:#1A1A1A;--eyes:#1A1A1A;--eye-white:#FFFFFF;--outline:#FFFFFF}</style>
+ <defs>
+  <clipPath id="head-clip">
+   <path d="M13 9H11V11H10V13H9V18H10V22H12V23H13V24H15V25H25V24H27V23H28V22H29V21H30V18H31V14H30V11H29V10H28V9H26V8H24V7H16V8H13V9Z"/>
+  </clipPath>
+  <clipPath id="leg-fl-clip">
+   <path d="M12 25V16H13V15H14V14H17V15H18V16H19V27.5H18V31H17V32H16V33H10V29H11V25H12Z"/>
+  </clipPath>
+  <clipPath id="leg-fr-clip">
+   <path d="M23 36H24V27.5H25V23H26V22H30V23H31V24H32V31H31V33H30V35.5V38.5H29V40H24V39H23V36Z"/>
+  </clipPath>
+  <clipPath id="body-clip">
+   <path d="M33 15V14H31V13H24.5H18V16H15V17H14V20.5H15V23.5H16V24.5H17V25.5H18V26.5H20.5V27.5H21.5V36.5H39V23H38V20H37V18H36V17H35V16H34V15H33Z"/>
+  </clipPath>
+  <clipPath id="ear-left-clip">
+   <path transform="translate(11 3)" d="M0 7V4H1V2H2V1H3V0H4V2H5V3H6V7H5V8H1V7H0Z"/>
+  </clipPath>
+  <clipPath id="ear-right-clip">
+   <path transform="translate(23 3)" d="M1 3H0V7H1V8H4V7H5V2H4V1H3V0H2V1H1V3Z"/>
+  </clipPath>
+  <clipPath id="tail-clip">
+   <path transform="translate(33 14)" d="M0 8V7H6V6H8V5H9V4H8V1H9V0H11V1H12V2H13V7H12V8H11V9H9V10H4V9H1V8H0Z"/>
+  </clipPath>
+ </defs>
+ <g transform="translate(2.46 1.96) scale(0.98)">
+  <g id="cat-content">
+   <g id="cat-outline" data-pivot="25 24.99" data-outline="">
+    <g id="tail" data-pivot="41.17 20.58">
+     <path transform="translate(33 14)" d="M0 8V7H6V6H8V5H9V4H8V1H9V0H11V1H12V2H13V7H12V8H11V9H9V10H4V9H1V8H0Z" fill="var(--fur)"/>
+    </g>
+    <g id="body" data-pivot="28.43 26.215">
+     <path d="M33 15V14H31V13H24.5H18V16H15V17H14V20.5H15V23.5H16V24.5H17V25.5H18V26.5H20.5V27.5H21.5V36.5H39V23H38V20H37V18H36V17H35V16H34V15H33Z" fill="var(--fur)"/>
+    </g>
+    <g id="keyboards" data-pivot="31.86 38.71">
+     <path d="M24 33V32H25V31H38V32H39V35H38V38H37V40H36V42H21V41H20V39H21V37H22V35H23V33H24Z" fill="#999797"/>
+     <path d="M20 41H21V42H36V44H35H22V43H21V42H20V41Z" fill="#605E5E"/>
+     <path d="M36 44H35V42H36V40H37V38H38V35H39V33H40V35.5H39V38.5H38V41H37V43H36V44Z" fill="#222222"/>
+     <rect x="22" y="41" width="13" height="1" fill="#D7D6D6"/>
+     <rect x="20" y="39" width="1" height="1" fill="#D9D9D9"/>
+     <rect x="21" y="40" width="1" height="1" fill="#D9D9D9"/>
+     <rect x="35" y="40" width="1" height="1" fill="#D9D9D9"/>
+     <rect x="36" y="39" width="1" height="1" fill="#D9D9D9"/>
+    </g>
+    <g id="leg-fr" data-pivot="2.46 1.96">
+     <path d="M23 36H24V27.5H25V23H26V22H30V23H31V24H32V31H31V33H30V35.5V38.5H29V40H24V39H23V36Z" fill="var(--fur)"/>
+    </g>
+    <path d="M4 29V28H5V27H18V28H19V31H18V34H17V36H16V38H1V37H0V35H1V33H2V31H3V29H4Z" fill="#999797"/>
+    <path d="M0 37H1V38H16V44H15H2V43H1V42H0V37Z" fill="#605E5E"/>
+    <path d="M16 44H15V42H16V36H17V34H18V31H19V29H20V35.5H19V38.5H18V41H17V43H16V44Z" fill="#222222"/>
+    <rect x="2" y="37" width="13" height="1" fill="#D7D6D6"/>
+    <rect y="35" width="1" height="1" fill="#D9D9D9"/>
+    <rect x="1" y="36" width="1" height="1" fill="#D9D9D9"/>
+    <rect x="15" y="36" width="1" height="1" fill="#D9D9D9"/>
+    <rect x="16" y="35" width="1" height="1" fill="#D9D9D9"/>
+    <g id="leg-fl" data-pivot="2.46 1.96">
+     <path d="M12 25V16H13V15H14V14H17V15H18V16H19V27.5H18V31H17V32H16V33H10V29H11V25H12Z" fill="var(--fur)"/>
+    </g>
+    <g id="ear-left" data-pivot="16.18 8.82">
+     <path transform="translate(11 3)" d="M0 7V4H1V2H2V1H3V0H4V2H5V3H6V7H5V8H1V7H0Z" fill="var(--fur)"/>
+    </g>
+    <g id="ear-right" data-pivot="27.45 8.82">
+     <path transform="translate(23 3)" d="M1 3H0V7H1V8H4V7H5V2H4V1H3V0H2V1H1V3Z" fill="var(--fur)"/>
+    </g>
+    <g id="head" data-pivot="22.06 17.64">
+     <path d="M13 9H11V11H10V13H9V18H10V22H12V23H13V24H15V25H25V24H27V23H28V22H29V21H30V18H31V14H30V11H29V10H28V9H26V8H24V7H16V8H13V9Z" fill="var(--fur)"/>
+    </g>
+    <g id="whiskers" data-pivot="11.77 20.09">
+     <rect width="6" height="1" transform="translate(6 17)" fill="var(--fur)"/>
+     <rect width="6" height="1" transform="translate(7 19)" fill="var(--fur)"/>
+    </g>
+    <g>
+     <rect width="1" height="3" transform="translate(20 15)" fill="var(--eye-white)"/>
+     <rect width="1" height="3" transform="translate(24 15)" fill="var(--eye-white)"/>
+     <rect width="3" height="5" transform="translate(21 14)" fill="var(--eye-white)"/>
+    </g>
+    <g id="pupil-right" data-pivot="24.51 18.13">
+     <rect width="3" height="3" transform="translate(21 15)" fill="var(--eyes)"/>
+    </g>
+    <g>
+     <rect width="1" height="3" transform="translate(11 15)" fill="var(--eye-white)"/>
+     <rect width="1" height="3" transform="translate(15 15)" fill="var(--eye-white)"/>
+     <rect width="3" height="5" transform="translate(12 14)" fill="var(--eye-white)"/>
+    </g>
+    <g id="pupil-left" data-pivot="15.69 18.13">
+     <rect width="3" height="3" transform="translate(12 15)" fill="var(--eyes)"/>
+    </g>
+   </g>
+  </g>
+ </g>
+</svg>

@@ -1,0 +1,91 @@
+version: "2"
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/Pleasurecruise/purrch
+
+linters:
+  default: standard # govet, staticcheck, errcheck, ineffassign, unused
+  enable:
+    - revive
+    - gocritic
+    - errorlint
+    - bodyclose
+    - noctx
+    - misspell
+    - gosec
+    - depguard
+    - forbidigo
+  settings:
+    misspell:
+      ignore-rules:
+        - colour
+        - colours
+        - centre
+    depguard:
+      rules:
+        # sdk, inputhook and desktop never import the rest of the app or MyGo.
+        core:
+          files:
+            - "**/sdk/**"
+            - "**/internal/inputhook/**"
+            - "**/internal/desktop/**"
+          deny:
+            - pkg: github.com/Pleasurecruise/purrch/app
+              desc: sdk, inputhook and desktop must not depend on the app
+            - pkg: github.com/egoist/mygo
+              desc: sdk, inputhook and desktop must not depend on MyGo
+        # behavior decides, view draws: behavior never imports view.
+        behavior:
+          files:
+            - "**/internal/behavior/**"
+          deny:
+            - pkg: github.com/Pleasurecruise/purrch/app/internal/view
+              desc: behavior decides, view draws
+            - pkg: github.com/egoist/mygo
+              desc: behavior runs without a window
+    forbidigo:
+      analyze-types: true
+      forbid:
+        - pattern: ^fmt\.Print(f|ln)?$
+          msg: log, or write to os.Stdout or os.Stderr, outside tools
+        - pattern: ^time\.Now$
+          msg: behavior and view use the injected clock (Clock, c.Now, p.Now)
+    gosec:
+      excludes:
+        - G104 # errcheck covers unchecked errors
+        - G115 # integer conversions are deliberate and bounded
+        - G204 # plugins and tools run the executables they are given
+        - G304 # paths come from the app's own directories
+        - G306 # config files keep the user's permissions
+        - G404 # art, sounds and wandering need no cryptographic randomness
+        - G703 # tools write where the developer points them
+        - G103 # inputhook and desktop call C through purego, which needs unsafe
+        - G301
+        - G302
+    revive:
+      rules:
+        - name: exported
+          disabled: false
+    gocritic:
+      disabled-checks:
+        - ifElseChain
+        - appendAssign
+  exclusions:
+    presets:
+      - std-error-handling
+    rules:
+      # time.Now is only forbidden in behavior and view.
+      - path-except: internal/(behavior|view)/
+        linters: [forbidigo]
+        text: injected clock
+      # Tools print to the terminal.
+      - path: tools/
+        linters: [forbidigo]
+      - path: _test\.go
+        linters: [gosec, noctx, revive]

@@ -1,0 +1,33 @@
+name: Plugins
+
+# Pushing a tag plugins-v1.2.3 builds every plugin in plugins/ for every
+# platform, signs the catalog with the PLUGIN_SIGNING_KEY secret, and
+# publishes them as the plugins-latest release the app reads.
+on:
+  push:
+    tags: ["plugins-v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: jdx/mise-action@v3
+      - name: Build, package and sign
+        env:
+          PLUGIN_SIGNING_KEY: ${{ secrets.PLUGIN_SIGNING_KEY }}
+          PLUGIN_SIGNING_KEY_PASSWORD: ${{ secrets.PLUGIN_SIGNING_KEY_PASSWORD }}
+        run: |
+          printf '%s' "$PLUGIN_SIGNING_KEY" > "$RUNNER_TEMP/plugin.key"
+          go run ./tools/plugincatalog build -key "$RUNNER_TEMP/plugin.key" -out dist/plugins plugins/*/
+          rm "$RUNNER_TEMP/plugin.key"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/plugins/* --title "$GITHUB_REF_NAME" --notes "Plugin release $GITHUB_REF_NAME" --latest=false
+          gh release delete plugins-latest --yes --cleanup-tag || true
+          gh release create plugins-latest dist/plugins/* --title "Plugins (latest)" --notes "Points at $GITHUB_REF_NAME" --latest=false

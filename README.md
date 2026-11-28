@@ -1,10 +1,51 @@
 # Purrch
 
-一只趴在桌面上的猫：你打字时它跟着敲，鼠标晃动时它扑过去，你不理它就睡着；AI 编程助手在思考、干活、等你回复时，它也会给出不同反应。
+A desktop pet for macOS, Windows and Linux: a cat that taps along when you type, sleeps
+when you leave it alone, and reacts to your AI coding agent. 中文文档见 [docs/zh/](docs/zh/PLAN.md)。
 
-名字来自 purr（呼噜）和 perch（栖息）。
+## Run
 
-项目处于规划阶段，还没有可运行的代码。
+```sh
+mise install
+mise run dev       # run the app, rebuilding on changes
+mise run build     # production build into app/build
+```
 
-- [开发计划](docs/PLAN.md)：目标、架构、行为设计、里程碑
-- [技术栈与选型理由](docs/TECH-STACK.md)：MyGo、分层 SVG、Solid 2 + UI SDK，以及放弃的方案
+The built-in art is for private use only: don't publish builds.
+
+## Permissions
+
+Purrch only sees that a key or button went down or up, never which letter, and never
+what you say to an AI agent.
+
+- **macOS**: allow Purrch in System Settings → Privacy & Security → Input Monitoring.
+- **Linux on Wayland**: add yourself to the `input` group (`sudo usermod -aG input $USER`).
+- **Windows**, **Linux on X11**: nothing to allow.
+
+## Use
+
+- Type, scroll, pet its head, shake the cursor, drag it by the scruff, drop it over a
+  screen edge.
+- Double-click it or hold the button on it for its extra forms.
+- Right-click it for everything else; settings holds the look, sound and agents.
+- Four looks: a layered pixel cat, 月薪猫, Clawd and Capoo.
+- AI agents: turn on Claude Code or Codex in settings or the right-click menu. Purrch adds
+  a `curl` hook to the agent's config and removes it when you turn it off.
+
+## Uninstall
+
+1. Remove the agent hooks: `purrch hooks remove` (macOS:
+   `/Applications/Purrch.app/Contents/MacOS/Purrch hooks remove`). The Windows
+   uninstaller does it for you. Hooks left behind are harmless.
+2. Delete the app, and its folder in `~/Library/Application Support`, `%AppData%` or
+   `~/.config` to drop your settings.
+
+## Develop
+
+```sh
+mise run check     # format check, lint, tidy, govulncheck, tests
+mise run e2e       # drive the built app
+mise run icon      # redraw the app icon
+```
+
+Start with [AGENTS.md](AGENTS.md) and [docs/PLAN.md](docs/PLAN.md).

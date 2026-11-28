@@ -1,0 +1,84 @@
+<!-- Private use only; do not edit or publish. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50" data-ground="54.1935" fill="none">
+ <style>:root{--fur:#1A1A1A;--eyes:#1A1A1A;--eye-white:#FFFFFF;--outline:#FFFFFF}</style>
+ <defs>
+  <clipPath id="head-clip">
+   <path d="M13 18H11V20H10V22H9V27H10V31H12V32H13V33H15V34H25V33H27V32H28V31H29V30H30V27H31V23H30V20H29V19H28V18H26V17H24V16H16V17H13V18Z"/>
+  </clipPath>
+  <clipPath id="body-clip">
+   <path d="M13 32H27V34H28V44H29V50H30V55H10V50H11V44H12V34H13V32Z"/>
+  </clipPath>
+  <clipPath id="leg-rl-clip">
+   <path d="M10 56V52H18V56H17V58H16V60H12V58H11V56H10Z"/>
+  </clipPath>
+  <clipPath id="leg-rr-clip">
+   <path d="M22 56V52H30V56H29V58H28V60H24V58H23V56H22Z"/>
+  </clipPath>
+  <clipPath id="leg-fl-clip">
+   <path d="M12 48H11L11 38H12L12 37L13 37V36L16 36L16 48H15V49H12L12 48Z"/>
+  </clipPath>
+  <clipPath id="leg-fr-clip">
+   <path d="M28 48H29L29 38H28V37L27 37V36L24 36L24 48H25V49H28V48Z"/>
+  </clipPath>
+  <clipPath id="ear-left-clip">
+   <path transform="translate(11 12)" d="M0 7V4H1V2H2V1H3V0H4V2H5V3H6V7H5V8H1V7H0Z"/>
+  </clipPath>
+  <clipPath id="ear-right-clip">
+   <path transform="translate(24 12)" d="M1 3H0V7H1V8H4V7H5V2H4V1H3V0H2V1H1V3Z"/>
+  </clipPath>
+  <clipPath id="tail-clip">
+   <path transform="translate(26 43)" d="M0 8V7H6V6H8V5H9V4H8V1H9V0H11V1H12V2H13V7H12V8H11V9H9V10H4V9H1V8H0Z"/>
+  </clipPath>
+ </defs>
+ <g transform="translate(6.9355 0) scale(0.9032)">
+  <g id="cat-content">
+   <g id="cat-outline" data-pivot="26.8065 32.5161" data-outline="">
+    <g id="tail" data-pivot="36.2903 43.3548">
+     <path transform="translate(26 43)" d="M0 8V7H6V6H8V5H9V4H8V1H9V0H11V1H12V2H13V7H12V8H11V9H9V10H4V9H1V8H0Z" fill="var(--fur)"/>
+    </g>
+    <g id="leg-fl" transform="rotate(8 16 37)" data-pivot="21.3871 33.4194">
+     <path d="M12 48H11L11 38H12L12 37L13 37V36L16 36L16 48H15V49H12L12 48Z" fill="var(--fur)"/>
+    </g>
+    <g id="leg-fr" transform="rotate(-8 24 37)" data-pivot="28.6129 33.4194">
+     <path d="M28 48H29L29 38H28V37L27 37V36L24 36L24 48H25V49H28V48Z" fill="var(--fur)"/>
+    </g>
+    <g id="body" data-pivot="25 39.2903">
+     <path d="M13 32H27V34H28V44H29V50H30V55H10V50H11V44H12V34H13V32Z" fill="var(--fur)"/>
+    </g>
+    <g id="ear-left" data-pivot="19.5806 14.4516">
+     <path transform="translate(11 12)" d="M0 7V4H1V2H2V1H3V0H4V2H5V3H6V7H5V8H1V7H0Z" fill="var(--fur)"/>
+    </g>
+    <g id="ear-right" data-pivot="30.871 14.4516">
+     <path transform="translate(24 12)" d="M1 3H0V7H1V8H4V7H5V2H4V1H3V0H2V1H1V3Z" fill="var(--fur)"/>
+    </g>
+    <g id="head" data-pivot="25 13.5484">
+     <path d="M13 18H11V20H10V22H9V27H10V31H12V32H13V33H15V34H25V33H27V32H28V31H29V30H30V27H31V23H30V20H29V19H28V18H26V17H24V16H16V17H13V18Z" fill="var(--fur)"/>
+    </g>
+    <g id="whiskers" data-pivot="25 23.4933">
+     <rect width="5" height="1.02083" transform="translate(6 24)" fill="var(--fur)"/>
+     <rect width="5" height="1.02083" transform="translate(29 24)" fill="var(--fur)"/>
+     <rect width="6" height="1.02083" transform="translate(5 27)" fill="var(--fur)"/>
+     <rect width="6" height="1.02083" transform="translate(29 27)" fill="var(--fur)"/>
+    </g>
+    <rect width="1" height="3.0625" transform="translate(22 23.0205)" fill="var(--eye-white)"/>
+    <rect width="1" height="3.0625" transform="translate(26 23.0205)" fill="var(--eye-white)"/>
+    <rect width="3" height="5.10417" transform="translate(23 22)" fill="var(--eye-white)"/>
+    <g id="pupil-right" data-pivot="29.0645 22.1758">
+     <rect width="3" height="3.0625" transform="translate(23 23.0205)" fill="var(--eyes)"/>
+    </g>
+    <rect width="1" height="3.0625" transform="translate(13 23.0205)" fill="var(--eye-white)"/>
+    <rect width="1" height="3.0625" transform="translate(17 23.0205)" fill="var(--eye-white)"/>
+    <rect width="3" height="5.10417" transform="translate(14 22)" fill="var(--eye-white)"/>
+    <g id="pupil-left" data-pivot="20.9355 22.1758">
+     <rect width="3" height="3.0625" transform="translate(14 23.0205)" fill="var(--eyes)"/>
+    </g>
+    <g id="leg-rl" data-pivot="19.5806 50.5806">
+     <path d="M10 56V52H18V56H17V58H16V60H12V58H11V56H10Z" fill="var(--fur)"/>
+    </g>
+    <g id="leg-rr" data-pivot="30.4194 50.5806">
+     <path d="M22 56V52H30V56H29V58H28V60H24V58H23V56H22Z" fill="var(--fur)"/>
+    </g>
+   </g>
+  </g>
+ </g>
+</svg>

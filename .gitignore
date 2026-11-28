@@ -1,0 +1,33 @@
+# Build output
+dist/
+build/
+bin/
+*.app
+*.dmg
+
+# Go
+*.test
+*.out
+*.prof
+__debug_bin*
+
+# MyGo
+/app/.mygo/
+mygo_windows_*.syso
+
+# Plugin signing keys (go run ./tools/plugincatalog keygen)
+*.key
+
+# Logs
+*.log
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+
+# Local environment
+.env
+.env.*
+!.env.example
+

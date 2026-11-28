@@ -1,0 +1,165 @@
+{
+  "@@locale": "en",
+  "moveToCenter": "Move to Centre",
+  "wander": "Wander",
+  "peekMode": "Peek Mode",
+  "peekLeft": "From Left",
+  "peekRight": "From Right",
+  "peekExit": "Exit Peek Mode",
+  "notifyInPeek": "Notify in Peek Mode",
+  "size": "Size",
+  "smaller": "Smaller",
+  "larger": "Larger",
+  "resetSize": "Reset",
+  "breakStretch": "Break Stretch",
+  "stretchNow": "Stretch Now",
+  "autoStretch": "Auto Interval",
+  "off": "Off",
+  "everyHour": "Every Hour",
+  "everyHourHalf": "Every 1.5 Hours",
+  "everyTwoHours": "Every 2 Hours",
+  "drinkWater": "Drink Water",
+  "jumpNow": "Jump Now (Test)",
+  "name": "Name",
+  "yourName": "Your Name…",
+  "catName": "Cat's Name…",
+  "showCatName": "Show Cat's Name",
+  "fixedMessage": "Fixed Message…",
+  "reminders": "Reminders",
+  "openReminders": "Open…",
+  "showReminderButton": "Show Button Outside the Cat",
+  "pomodoro": "Pomodoro",
+  "start": "Start",
+  "pause": "Pause",
+  "resume": "Resume",
+  "reset": "Reset",
+  "focusTime": "Focus Time",
+  "breakTime": "Break Time",
+  "minutes": "{count, plural, one {# minute} other {# minutes}}",
+  "sound": "Sound",
+  "volume": "Volume",
+  "mute": "Mute",
+  "openAtLogin": "Open at Login",
+  "agentMonitoring": "Agent Monitoring",
+  "settings": "Settings…",
+  "checkForUpdates": "Check for Updates…",
+  "quit": "Quit Purrch",
+  "showCat": "Show Cat",
+  "hideCat": "Hide Cat",
+  "bubbleDone": "Done!",
+  "bubbleDoneNamed": "Done, {name}!",
+  "bubbleNeedsYou": "Your agent needs you",
+  "bubbleNeedsYouNamed": "{name}, your agent needs you",
+  "bubbleFocusOver": "Focus time is over. Take a break!",
+  "bubbleBreakOver": "Break's over. Back to it!",
+  "settingsTitle": "Purrch Settings",
+  "styleRejected": "{style} was not loaded: {problem}",
+  "stylesFolder": "Your own styles go in {path}",
+  "soundOn": "Sound",
+  "aiAgents": "AI Agents",
+  "removeAllHooks": "Remove All Hooks",
+  "hooksRemoved": "Hooks removed.",
+  "permissions": "Permissions",
+  "inputMonitoringMissing": "Purrch needs Input Monitoring to see that you type.",
+  "grant": "Open System Settings",
+  "inputGroupMissing": "Purrch needs to read /dev/input. Run: sudo usermod -aG input $USER, then log in again.",
+  "plugins": "Plugins",
+  "noPlugins": "No plugins installed.",
+  "discover": "Find Plugins",
+  "install": "Install",
+  "uninstall": "Uninstall",
+  "update": "Update",
+  "pluginFailed": "{plugin}: {problem}",
+  "save": "Save",
+  "cancel": "Cancel",
+  "fixedMessageHint": "Up to 80 characters",
+  "remindersTitle": "Reminders",
+  "addReminder": "Add Reminder",
+  "message": "Message",
+  "action": "Action",
+  "actionDrink": "Drink",
+  "actionStretch": "Stretch",
+  "actionJump": "Jump",
+  "everyMinutes": "Every (minutes)",
+  "atTime": "Daily at (HH:MM)",
+  "delete": "Delete",
+  "enabled": "On",
+  "settingsLoadFailed": "Purrch could not read its settings ({problem}). They were left as they are; fix or delete the file and start Purrch again.",
+  "updateNone": "Purrch is up to date.",
+  "updateReady": "Purrch {version} is ready. Restart to update.",
+  "restart": "Restart",
+  "@minutes": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "25"
+      }
+    }
+  },
+  "@bubbleDoneNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Ada"
+      }
+    }
+  },
+  "@bubbleNeedsYouNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Ada"
+      }
+    }
+  },
+  "@styleRejected": {
+    "placeholders": {
+      "style": {
+        "type": "String",
+        "example": "mine"
+      },
+      "problem": {
+        "type": "String",
+        "example": "idle.svg: missing layer"
+      }
+    }
+  },
+  "@stylesFolder": {
+    "placeholders": {
+      "path": {
+        "type": "String",
+        "example": "~/Library/Application Support/Purrch/styles"
+      }
+    }
+  },
+  "@pluginFailed": {
+    "placeholders": {
+      "plugin": {
+        "type": "String",
+        "example": "Counter"
+      },
+      "problem": {
+        "type": "String",
+        "example": "stopped"
+      }
+    }
+  },
+  "@settingsLoadFailed": {
+    "placeholders": {
+      "problem": {
+        "type": "String",
+        "example": "bad JSON"
+      }
+    }
+  },
+  "@updateReady": {
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "0.2.0"
+      }
+    }
+  },
+  "customMinutes": "Custom…",
+  "general": "General"
+}

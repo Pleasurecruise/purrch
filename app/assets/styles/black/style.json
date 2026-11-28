@@ -1,0 +1,10 @@
+{
+  "colors": {
+    "eye-white": "#FFFFFF",
+    "eyes": "#1A1A1A",
+    "fur": "#1A1A1A"
+  },
+  "id": "black",
+  "props": "pixel",
+  "name": "Black"
+}
