@@ -10,7 +10,7 @@ require (
 	github.com/go-json-experiment/json v1.27.2
 	github.com/holoplot/go-evdev v0.0.0-20260909133534-d873ed210bda
 	github.com/jezek/xgb v1.3.1
-	golang.org/x/image v0.46.0
+	golang.org/x/image v0.48.0
 	golang.org/x/sys v0.50.0
 )
 
