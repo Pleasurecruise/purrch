@@ -6,7 +6,7 @@ require (
 	aead.dev/minisign v0.3.0
 	github.com/Pleasurecruise/purrch/sdk v0.0.0
 	github.com/ebitengine/purego v0.11.3
-	github.com/egoist/mygo v0.10.0
+	github.com/egoist/mygo v0.11.1
 	github.com/go-json-experiment/json v1.27.2
 	github.com/holoplot/go-evdev v0.0.0-20260909133534-d873ed210bda
 	github.com/jezek/xgb v1.3.1
